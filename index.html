@@ -1,0 +1,7639 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+>
+
+<title>
+    Cyber Fortress - Operating Systems Security
+</title>
+
+<style>
+
+@import url(
+    'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap'
+);
+
+*{
+    box-sizing:border-box;
+}
+
+html,
+body{
+
+    margin:0;
+    width:100%;
+    height:100%;
+
+    overflow:hidden;
+
+    background:#050911;
+
+    font-family:
+        Cairo,
+        Arial,
+        sans-serif;
+}
+
+body{
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+}
+
+#gameWrap{
+
+    position:relative;
+
+    width:min(
+        1500px,
+        100vw
+    );
+
+    height:min(
+        820px,
+        100vh
+    );
+
+    overflow:hidden;
+
+    background:#09111c;
+
+    box-shadow:
+        0 0 80px rgba(0,0,0,.8);
+}
+
+canvas{
+
+    width:100%;
+    height:100%;
+
+    display:block;
+
+    background:#0a111d;
+}
+
+
+/* =========================================================
+   START SCREEN
+========================================================= */
+
+.overlay{
+
+    position:absolute;
+
+    inset:0;
+
+    z-index:100;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    background:
+        radial-gradient(
+            circle at center,
+            rgba(24,48,68,.45),
+            rgba(2,6,12,.96)
+        );
+
+    backdrop-filter:blur(5px);
+}
+
+.panel{
+
+    width:min(
+        760px,
+        92vw
+    );
+
+    padding:35px;
+
+    border-radius:28px;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(9,17,29,.98),
+            rgba(18,31,48,.98)
+        );
+
+    border:
+        1px solid rgba(
+            221,
+            186,
+            93,
+            .7
+        );
+
+    box-shadow:
+        0 30px 100px rgba(0,0,0,.8);
+
+    color:#fff;
+
+    text-align:center;
+}
+
+.logo{
+
+    font-size:54px;
+
+    font-weight:900;
+
+    color:#e4c56b;
+
+    text-shadow:
+        0 0 30px rgba(
+            228,
+            197,
+            107,
+            .3
+        );
+}
+
+.subtitle{
+
+    color:#9db0c4;
+
+    font-size:17px;
+
+    margin-top:-5px;
+
+    margin-bottom:25px;
+}
+
+.story{
+
+    color:#d9e3ed;
+
+    line-height:2;
+
+    font-size:15px;
+
+    margin-bottom:25px;
+}
+
+.startBtn{
+
+    border:0;
+
+    border-radius:16px;
+
+    padding:
+        14px 42px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #d7b45b,
+            #a77b29
+        );
+
+    color:#171107;
+
+    font:
+        900 18px Cairo;
+
+    cursor:pointer;
+
+    box-shadow:
+        0 8px 30px rgba(
+            211,
+            170,
+            73,
+            .25
+        );
+
+    transition:.2s;
+}
+
+.startBtn:hover{
+
+    transform:
+        translateY(-3px);
+
+    box-shadow:
+        0 12px 35px rgba(
+            211,
+            170,
+            73,
+            .4
+        );
+}
+
+.controlsIntro{
+
+    margin-top:25px;
+
+    display:grid;
+
+    grid-template-columns:
+        repeat(
+            4,
+            1fr
+        );
+
+    gap:8px;
+}
+
+.keyHint{
+
+    padding:8px;
+
+    background:
+        rgba(
+            255,
+            255,
+            255,
+            .05
+        );
+
+    border:
+        1px solid
+        rgba(
+            255,
+            255,
+            255,
+            .08
+        );
+
+    border-radius:10px;
+
+    color:#aebdcb;
+
+    font-size:12px;
+}
+
+
+/* =========================================================
+   HUD
+========================================================= */
+
+#hud{
+
+    position:absolute;
+
+    top:12px;
+
+    left:12px;
+
+    right:12px;
+
+    z-index:10;
+
+    display:flex;
+
+    gap:8px;
+
+    align-items:center;
+
+    justify-content:space-between;
+
+    pointer-events:none;
+}
+
+.hudSection{
+
+    display:flex;
+
+    gap:8px;
+
+    align-items:center;
+}
+
+.hudBox{
+
+    min-width:105px;
+
+    padding:
+        8px 12px;
+
+    border-radius:13px;
+
+    background:
+        rgba(
+            4,
+            10,
+            18,
+            .84
+        );
+
+    border:
+        1px solid
+        rgba(
+            255,
+            255,
+            255,
+            .13
+        );
+
+    backdrop-filter:blur(8px);
+
+    color:#eaf1f7;
+
+    font-size:12px;
+
+    font-weight:800;
+
+    box-shadow:
+        0 6px 20px rgba(
+            0,
+            0,
+            0,
+            .3
+        );
+}
+
+.hudValue{
+
+    color:#e1bd61;
+
+    margin-right:4px;
+}
+
+
+/* health */
+
+.healthBar{
+
+    width:100px;
+
+    height:8px;
+
+    margin-top:5px;
+
+    border-radius:20px;
+
+    background:#27313c;
+
+    overflow:hidden;
+}
+
+#healthFill{
+
+    height:100%;
+
+    width:100%;
+
+    background:
+        linear-gradient(
+            90deg,
+            #42d27d,
+            #9ae46c
+        );
+
+    transition:.2s;
+}
+
+
+/* XP */
+
+.xpBar{
+
+    width:130px;
+
+    height:7px;
+
+    margin-top:5px;
+
+    border-radius:20px;
+
+    overflow:hidden;
+
+    background:#252d39;
+}
+
+#xpFill{
+
+    height:100%;
+
+    width:0%;
+
+    background:
+        linear-gradient(
+            90deg,
+            #7b76ff,
+            #bba8ff
+        );
+
+}
+
+
+/* =========================================================
+   OBJECTIVE
+========================================================= */
+
+#objective{
+
+    position:absolute;
+
+    left:50%;
+
+    bottom:14px;
+
+    transform:
+        translateX(-50%);
+
+    z-index:12;
+
+    max-width:90%;
+
+    padding:
+        8px 17px;
+
+    border-radius:13px;
+
+    background:
+        rgba(
+            3,
+            8,
+            14,
+            .84
+        );
+
+    border:
+        1px solid
+        rgba(
+            214,
+            173,
+            82,
+            .35
+        );
+
+    color:#d7e0e9;
+
+    font-size:12px;
+
+    text-align:center;
+
+    pointer-events:none;
+}
+
+
+/* =========================================================
+   AREA TITLE
+========================================================= */
+
+#areaTitle{
+
+    position:absolute;
+
+    top:105px;
+
+    left:50%;
+
+    transform:
+        translateX(-50%)
+        translateY(-20px);
+
+    z-index:9;
+
+    opacity:0;
+
+    padding:
+        9px 25px;
+
+    border-radius:30px;
+
+    background:
+        rgba(
+            4,
+            9,
+            16,
+            .75
+        );
+
+    border:
+        1px solid
+        rgba(
+            220,
+            188,
+            105,
+            .45
+        );
+
+    color:#e5ca7c;
+
+    font-size:19px;
+
+    font-weight:900;
+
+    pointer-events:none;
+
+    transition:
+        opacity .4s,
+        transform .4s;
+}
+
+#areaTitle.show{
+
+    opacity:1;
+
+    transform:
+        translateX(-50%)
+        translateY(0);
+}
+
+
+/* =========================================================
+   QUESTION
+========================================================= */
+
+#questionModal{
+
+    position:absolute;
+
+    inset:0;
+
+    z-index:80;
+
+    display:none;
+
+    align-items:center;
+
+    justify-content:center;
+
+    background:
+        rgba(
+            0,
+            0,
+            0,
+            .67
+        );
+
+    backdrop-filter:blur(5px);
+}
+
+.questionPanel{
+
+    width:min(
+        760px,
+        94vw
+    );
+
+    max-height:90vh;
+
+    overflow:auto;
+
+    padding:28px;
+
+    border-radius:24px;
+
+    background:
+        linear-gradient(
+            145deg,
+            #0b1523,
+            #142438
+        );
+
+    border:
+        2px solid
+        rgba(
+            216,
+            176,
+            85,
+            .75
+        );
+
+    color:#fff;
+
+    box-shadow:
+        0 30px 100px #000c;
+}
+
+.questionHeader{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    margin-bottom:12px;
+}
+
+.questionHeader h2{
+
+    margin:0;
+
+    font-size:22px;
+}
+
+.questionTag{
+
+    padding:
+        5px 10px;
+
+    border-radius:8px;
+
+    background:
+        rgba(
+            218,
+            176,
+            83,
+            .14
+        );
+
+    color:#e4c06a;
+
+    font-size:11px;
+
+    font-weight:800;
+}
+
+#questionText{
+
+    font-size:18px;
+
+    line-height:1.9;
+
+    color:#e6edf4;
+
+    margin:
+        10px 0 20px;
+}
+
+.answer{
+
+    width:100%;
+
+    margin:
+        7px 0;
+
+    padding:
+        13px 16px;
+
+    border-radius:12px;
+
+    border:
+        1px solid
+        #3d5871;
+
+    background:
+        #15273a;
+
+    color:#fff;
+
+    font:
+        700 14px Cairo;
+
+    text-align:right;
+
+    cursor:pointer;
+
+    transition:.15s;
+}
+
+.answer:hover{
+
+    transform:
+        translateX(-3px);
+
+    border-color:
+        #c7a95e;
+
+    background:
+        #1d354d;
+}
+
+.answer.correct{
+
+    background:
+        rgba(
+            49,
+            157,
+            95,
+            .3
+        );
+
+    border-color:#55d889;
+}
+
+.answer.wrong{
+
+    background:
+        rgba(
+            176,
+            54,
+            54,
+            .3
+        );
+
+    border-color:#ef7474;
+}
+
+#questionFeedback{
+
+    min-height:27px;
+
+    margin-top:10px;
+
+    font-weight:800;
+
+    text-align:center;
+}
+
+
+/* =========================================================
+   NOTIFICATION
+========================================================= */
+
+#notification{
+
+    position:absolute;
+
+    left:50%;
+
+    top:145px;
+
+    z-index:50;
+
+    transform:
+        translate(-50%,-20px);
+
+    opacity:0;
+
+    padding:
+        9px 20px;
+
+    border-radius:14px;
+
+    background:
+        rgba(
+            4,
+            10,
+            17,
+            .92
+        );
+
+    border:
+        1px solid
+        rgba(
+            255,
+            255,
+            255,
+            .15
+        );
+
+    color:#fff;
+
+    font-size:13px;
+
+    font-weight:800;
+
+    pointer-events:none;
+
+    transition:.3s;
+}
+
+#notification.show{
+
+    opacity:1;
+
+    transform:
+        translate(-50%,0);
+}
+
+
+/* =========================================================
+   INTERACTION
+========================================================= */
+
+#interaction{
+
+    position:absolute;
+
+    left:50%;
+
+    bottom:80px;
+
+    transform:
+        translateX(-50%);
+
+    z-index:20;
+
+    display:none;
+
+    padding:
+        8px 15px;
+
+    border-radius:12px;
+
+    background:
+        rgba(
+            4,
+            9,
+            15,
+            .85
+        );
+
+    border:
+        1px solid
+        rgba(
+            255,
+            255,
+            255,
+            .18
+        );
+
+    color:#fff;
+
+    font-size:12px;
+}
+
+
+/* =========================================================
+   END SCREENS
+========================================================= */
+
+.endOverlay{
+
+    position:absolute;
+
+    inset:0;
+
+    z-index:120;
+
+    display:none;
+
+    align-items:center;
+
+    justify-content:center;
+
+    background:
+        radial-gradient(
+            circle,
+            rgba(
+                32,
+                57,
+                70,
+                .6
+            ),
+            rgba(
+                2,
+                6,
+                12,
+                .97
+            )
+        );
+
+    backdrop-filter:blur(7px);
+}
+
+.stats{
+
+    display:grid;
+
+    grid-template-columns:
+        1fr 1fr;
+
+    gap:10px;
+
+    margin:
+        20px 0;
+}
+
+.stat{
+
+    padding:
+        12px;
+
+    border-radius:12px;
+
+    background:
+        rgba(
+            255,
+            255,
+            255,
+            .05
+        );
+
+    color:#c7d4e0;
+
+    font-size:13px;
+}
+
+.stat strong{
+
+    display:block;
+
+    color:#e2bf66;
+
+    font-size:19px;
+}
+
+
+/* =========================================================
+   MINI MAP
+========================================================= */
+
+#miniMap{
+
+    position:absolute;
+
+    right:15px;
+
+    top:92px;
+
+    z-index:15;
+
+    width:230px;
+
+    height:72px;
+
+    padding:5px;
+
+    border-radius:10px;
+
+    background:
+        rgba(
+            3,
+            8,
+            14,
+            .7
+        );
+
+    border:
+        1px solid
+        rgba(
+            255,
+            255,
+            255,
+            .1
+        );
+
+    pointer-events:none;
+}
+
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+#mobileControls{
+
+    position:absolute;
+
+    left:15px;
+
+    right:15px;
+
+    bottom:55px;
+
+    z-index:40;
+
+    display:none;
+
+    justify-content:space-between;
+
+    pointer-events:none;
+}
+
+.mobileGroup{
+
+    display:flex;
+
+    gap:10px;
+}
+
+.mobileBtn{
+
+    width:62px;
+
+    height:62px;
+
+    border-radius:50%;
+
+    border:
+        2px solid
+        rgba(
+            255,
+            255,
+            255,
+            .25
+        );
+
+    background:
+        rgba(
+            7,
+            15,
+            25,
+            .7
+        );
+
+    color:#fff;
+
+    font-size:25px;
+
+    font-weight:900;
+
+    pointer-events:auto;
+
+    user-select:none;
+
+    touch-action:none;
+}
+
+.mobileBtn:active{
+
+    transform:scale(.92);
+
+    background:
+        rgba(
+            62,
+            96,
+            130,
+            .85
+        );
+}
+
+
+@media(max-width:800px){
+
+    #mobileControls{
+
+        display:flex;
+
+    }
+
+    #miniMap{
+
+        width:150px;
+
+        height:50px;
+
+        top:90px;
+
+    }
+
+    .hudBox{
+
+        min-width:auto;
+
+        padding:
+            5px 7px;
+
+        font-size:9px;
+    }
+
+    .healthBar{
+
+        width:55px;
+    }
+
+    .xpBar{
+
+        width:70px;
+    }
+
+    .controlsIntro{
+
+        grid-template-columns:
+            1fr 1fr;
+    }
+
+    .logo{
+
+        font-size:36px;
+    }
+
+    .panel{
+
+        padding:22px;
+    }
+}
+
+</style>
+</head>
+
+
+<body>
+
+
+<div id="gameWrap">
+
+
+<canvas
+    id="game"
+    width="1500"
+    height="820">
+</canvas>
+
+
+<!-- =======================================================
+     HUD
+======================================================= -->
+
+<div id="hud">
+
+    <div class="hudSection">
+
+        <div class="hudBox">
+
+            ❤️ الصحة
+
+            <div class="healthBar">
+
+                <div id="healthFill"></div>
+
+            </div>
+
+        </div>
+
+
+        <div class="hudBox">
+
+            🛡 المستوى
+
+            <span
+                id="level"
+                class="hudValue">
+                1
+            </span>
+
+            <div class="xpBar">
+
+                <div id="xpFill"></div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="hudSection">
+
+        <div class="hudBox">
+
+            🔐 الأسئلة:
+
+            <span
+                id="questionCount"
+                class="hudValue">
+                0/16
+            </span>
+
+        </div>
+
+
+        <div class="hudBox">
+
+            🗝️ المفاتيح:
+
+            <span
+                id="keyCount"
+                class="hudValue">
+                0/4
+            </span>
+
+        </div>
+
+
+        <div class="hudBox">
+
+            ⭐ النقاط:
+
+            <span
+                id="score"
+                class="hudValue">
+                0
+            </span>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<div id="miniMap">
+
+    <canvas
+        id="mapCanvas"
+        width="220"
+        height="62">
+    </canvas>
+
+</div>
+
+
+<div id="areaTitle"></div>
+
+
+<div id="notification"></div>
+
+
+<div id="interaction">
+    اضغط E للتفاعل
+</div>
+
+
+<div id="objective">
+
+    🎯 الهدف:
+    استكشف الحصن، اجمع المفاتيح، أجب عن أسئلة أمن نظم التشغيل،
+    وعطّل الحارس الأخير ثم افتح البوابة.
+
+</div>
+
+
+<!-- =======================================================
+     MOBILE
+======================================================= -->
+
+<div id="mobileControls">
+
+    <div class="mobileGroup">
+
+        <button
+            id="mobileLeft"
+            class="mobileBtn">
+            ◀
+        </button>
+
+        <button
+            id="mobileRight"
+            class="mobileBtn">
+            ▶
+        </button>
+
+    </div>
+
+
+    <div class="mobileGroup">
+
+        <button
+            id="mobileAttack"
+            class="mobileBtn">
+            ⚔
+        </button>
+
+        <button
+            id="mobileJump"
+            class="mobileBtn">
+            ▲
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- =======================================================
+     START
+======================================================= -->
+
+<div
+    id="startScreen"
+    class="overlay">
+
+    <div class="panel">
+
+        <div class="logo">
+            🏰 CYBER FORTRESS
+        </div>
+
+        <div class="subtitle">
+            Operating Systems Security Adventure
+        </div>
+
+        <div class="story">
+
+            أنت أحد حراس الأمن السيبراني.
+            تم اختراق نظام الحصن وأصبحت أنظمة الحماية
+            تحت سيطرة مهاجم مجهول.
+
+            <br>
+
+            مهمتك هي عبور الحصن،
+            استعادة مفاتيح الأمان،
+            حل تحديات أمن نظم التشغيل،
+            والوصول إلى غرفة الخادم ثم فتح البوابة الأخيرة.
+
+            <br>
+
+            <strong>
+                كل قرار أمني خاطئ سيكلفك جزءًا من صحتك.
+            </strong>
+
+        </div>
+
+
+        <button
+            id="startButton"
+            class="startBtn">
+
+            🚀 ابدأ المهمة
+
+        </button>
+
+
+        <div class="controlsIntro">
+
+            <div class="keyHint">
+                ← → / A D / 4 6
+                <br>
+                الحركة
+            </div>
+
+            <div class="keyHint">
+                Space / ↑ / W / 8
+                <br>
+                القفز
+            </div>
+
+            <div class="keyHint">
+                F
+                <br>
+                الهجوم
+            </div>
+
+            <div class="keyHint">
+                E
+                <br>
+                التفاعل
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =======================================================
+     QUESTION
+======================================================= -->
+
+<div
+    id="questionModal">
+
+    <div class="questionPanel">
+
+        <div class="questionHeader">
+
+            <h2>
+                🔐 تحدي أمن نظم التشغيل
+            </h2>
+
+            <div
+                id="questionTag"
+                class="questionTag">
+                SECURITY
+            </div>
+
+        </div>
+
+
+        <div id="questionText"></div>
+
+
+        <div id="answers"></div>
+
+
+        <div id="questionFeedback"></div>
+
+    </div>
+
+</div>
+
+
+<!-- =======================================================
+     WIN
+======================================================= -->
+
+<div
+    id="winScreen"
+    class="endOverlay">
+
+    <div class="panel">
+
+        <div class="logo">
+            🏆 MISSION COMPLETE
+        </div>
+
+        <div class="subtitle">
+            تم تأمين حصن الأمن السيبراني
+        </div>
+
+
+        <div class="stats">
+
+            <div class="stat">
+
+                الأسئلة الصحيحة
+
+                <strong
+                    id="finalQuestions">
+                    0/16
+                </strong>
+
+            </div>
+
+
+            <div class="stat">
+
+                المفاتيح
+
+                <strong
+                    id="finalKeys">
+                    0/4
+                </strong>
+
+            </div>
+
+
+            <div class="stat">
+
+                الوحوش المعطلة
+
+                <strong
+                    id="finalMonsters">
+                    0
+                </strong>
+
+            </div>
+
+
+            <div class="stat">
+
+                النقاط
+
+                <strong
+                    id="finalScore">
+                    0
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <p class="story">
+
+            أثبتَّ أنك تستطيع الجمع بين
+            التفكير البرمجي ومبادئ أمن نظم التشغيل.
+
+        </p>
+
+
+        <button
+            class="startBtn"
+            onclick="location.reload()">
+
+            🔄 لعب مرة أخرى
+
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- =======================================================
+     LOSE
+======================================================= -->
+
+<div
+    id="loseScreen"
+    class="endOverlay">
+
+    <div class="panel">
+
+        <div
+            class="logo"
+            style="font-size:42px">
+
+            💀 SYSTEM COMPROMISED
+
+        </div>
+
+        <div class="subtitle">
+
+            نفدت نقاط الصحة.
+
+        </div>
+
+        <p class="story">
+
+            لا تقلق.
+            الأمن السيبراني يعتمد على التعلم من الأخطاء.
+
+        </p>
+
+        <button
+            class="startBtn"
+            onclick="location.reload()">
+
+            🔄 إعادة المحاولة
+
+        </button>
+
+    </div>
+
+</div>
+
+
+</div>
+
+
+<script>
+
+"use strict";
+
+
+/* ============================================================
+   CANVAS
+============================================================ */
+
+const canvas =
+    document.getElementById(
+        "game"
+    );
+
+const ctx =
+    canvas.getContext("2d");
+
+const mapCanvas =
+    document.getElementById(
+        "mapCanvas"
+    );
+
+const mapCtx =
+    mapCanvas.getContext("2d");
+
+
+const W =
+    canvas.width;
+
+const H =
+    canvas.height;
+
+
+/* ============================================================
+   AUDIO
+============================================================ */
+
+let audioContext = null;
+
+
+function initAudio(){
+
+    if(!audioContext){
+
+        audioContext =
+            new (
+                window.AudioContext ||
+                window.webkitAudioContext
+            )();
+
+    }
+
+}
+
+
+function sound(
+    frequency=440,
+    duration=.08,
+    type="sine",
+    volume=.035
+){
+
+    try{
+
+        initAudio();
+
+        const osc =
+            audioContext.createOscillator();
+
+        const gain =
+            audioContext.createGain();
+
+        osc.type=type;
+
+        osc.frequency.value=
+            frequency;
+
+        gain.gain.value=
+            volume;
+
+        osc.connect(gain);
+
+        gain.connect(
+            audioContext.destination
+        );
+
+        osc.start();
+
+        gain.gain.exponentialRampToValueAtTime(
+            .0001,
+            audioContext.currentTime+
+            duration
+        );
+
+        osc.stop(
+            audioContext.currentTime+
+            duration
+        );
+
+    }
+    catch(e){}
+
+}
+
+
+function jumpSound(){
+
+    sound(
+        520,
+        .12,
+        "triangle",
+        .04
+    );
+
+}
+
+
+function coinSound(){
+
+    sound(
+        900,
+        .07,
+        "sine",
+        .04
+    );
+
+    setTimeout(
+        () =>
+            sound(
+                1200,
+                .08,
+                "sine",
+                .03
+            ),
+        50
+    );
+
+}
+
+
+function correctSound(){
+
+    sound(
+        660,
+        .08,
+        "triangle",
+        .04
+    );
+
+    setTimeout(
+        () =>
+            sound(
+                880,
+                .13,
+                "triangle",
+                .04
+            ),
+        80
+    );
+
+}
+
+
+function wrongSound(){
+
+    sound(
+        160,
+        .18,
+        "sawtooth",
+        .035
+    );
+
+}
+
+
+function hitSound(){
+
+    sound(
+        100,
+        .09,
+        "square",
+        .03
+    );
+
+}
+
+
+/* ============================================================
+   INPUT
+============================================================ */
+
+const keys={};
+
+
+window.addEventListener(
+    "keydown",
+    event => {
+
+        keys[event.code]=true;
+
+        keys[event.key]=true;
+
+
+        const prevent = [
+
+            "ArrowLeft",
+            "ArrowRight",
+            "ArrowUp",
+            "ArrowDown",
+            "Space",
+
+            "KeyA",
+            "KeyD",
+            "KeyW",
+
+            "Digit4",
+            "Digit6",
+            "Digit8",
+
+            "Numpad4",
+            "Numpad6",
+            "Numpad8"
+
+        ];
+
+
+        if(
+            prevent.includes(
+                event.code
+            )
+        ){
+
+            event.preventDefault();
+
+        }
+
+
+        if(
+            event.code==="KeyF"
+        ){
+
+            attack();
+
+        }
+
+
+        if(
+            event.code==="KeyE"
+        ){
+
+            interact();
+
+        }
+
+    }
+);
+
+
+window.addEventListener(
+    "keyup",
+    event => {
+
+        keys[event.code]=false;
+
+        keys[event.key]=false;
+
+    }
+);
+
+
+/* ============================================================
+   MOBILE
+============================================================ */
+
+function bindMobile(
+    id,
+    key
+){
+
+    const button =
+        document.getElementById(id);
+
+
+    const start =
+        e => {
+
+            e.preventDefault();
+
+            keys[key]=true;
+
+        };
+
+
+    const end =
+        e => {
+
+            e.preventDefault();
+
+            keys[key]=false;
+
+        };
+
+
+    button.addEventListener(
+        "touchstart",
+        start,
+        {passive:false}
+    );
+
+    button.addEventListener(
+        "touchend",
+        end,
+        {passive:false}
+    );
+
+    button.addEventListener(
+        "mousedown",
+        start
+    );
+
+    button.addEventListener(
+        "mouseup",
+        end
+    );
+
+    button.addEventListener(
+        "mouseleave",
+        end
+    );
+
+}
+
+
+bindMobile(
+    "mobileLeft",
+    "ArrowLeft"
+);
+
+bindMobile(
+    "mobileRight",
+    "ArrowRight"
+);
+
+bindMobile(
+    "mobileJump",
+    "Space"
+);
+
+
+document
+    .getElementById(
+        "mobileAttack"
+    )
+    .addEventListener(
+        "touchstart",
+        e => {
+
+            e.preventDefault();
+
+            attack();
+
+        },
+        {passive:false}
+    );
+
+
+/* ============================================================
+   QUESTIONS
+============================================================ */
+
+const questions=[
+
+{
+
+    topic:"Least Privilege",
+
+    text:
+    `دخلت إلى غرفة الخادم ولاحظت أن خدمة معالجة
+    السجلات تعمل بصلاحيات Administrator رغم أنها
+    تحتاج فقط إلى قراءة ملف السجل.
+
+    ما الإجراء الأمني الأفضل؟`,
+
+    answers:[
+
+        "إعطاؤها صلاحيات Administrator إضافية",
+
+        "تطبيق مبدأ أقل الصلاحيات ومنحها فقط الصلاحيات المطلوبة",
+
+        "تعطيل نظام تسجيل الأحداث",
+
+        "مشاركة حساب Administrator مع الخدمة"
+
+    ],
+
+    correct:1
+
+},
+
+{
+
+    topic:"User / Kernel Mode",
+
+    text:
+    `برنامج عادي يعمل في User Mode وحاول الوصول
+    مباشرة إلى منطقة محمية من ذاكرة Kernel.
+
+    ما الآلية التي تساعد نظام التشغيل على منع ذلك؟`,
+
+    answers:[
+
+        "Memory Protection وفصل مستويات الصلاحيات",
+
+        "DNS",
+
+        "File Compression",
+
+        "تغيير اسم العملية"
+
+    ],
+
+    correct:0
+
+},
+
+{
+
+    topic:"ASLR",
+
+    text:
+    `أحد البرامج يستخدم عناوين ذاكرة ثابتة،
+    مما يجعل استغلال ثغرة معينة أسهل.
+
+    أي تقنية أمنية تساعد على جعل مواقع الذاكرة
+    أقل قابلية للتوقع؟`,
+
+    answers:[
+
+        "ASLR",
+
+        "FTP",
+
+        "DHCP",
+
+        "RAID"
+
+    ],
+
+    correct:0
+
+},
+
+{
+
+    topic:"DEP / NX",
+
+    text:
+    `تمكن مهاجم من وضع بيانات في منطقة ذاكرة
+    ثم حاول تنفيذها كتعليمات.
+
+    ما التقنية التي تساعد على منع تنفيذ
+    التعليمات من مناطق ذاكرة مخصصة للبيانات؟`,
+
+    answers:[
+
+        "DEP / NX",
+
+        "DNS",
+
+        "DHCP",
+
+        "SSH"
+
+    ],
+
+    correct:0
+
+},
+
+{
+
+    topic:"Privilege Escalation",
+
+    text:
+    `مستخدم عادي استغل خطأ في خدمة تعمل بصلاحيات
+    عالية وأصبح قادرًا على تنفيذ عمليات بصلاحيات Administrator.
+
+    ما اسم هذا النوع من الهجمات؟`,
+
+    answers:[
+
+        "Privilege Escalation",
+
+        "Load Balancing",
+
+        "Caching",
+
+        "Compression"
+
+    ],
+
+    correct:0
+
+},
+
+{
+
+    topic:"Secure Boot",
+
+    text:
+    `يريد مسؤول النظام تقليل خطر تشغيل مكونات
+    غير موثوقة أثناء عملية الإقلاع.
+
+    أي تقنية تساعد على ذلك؟`,
+
+    answers:[
+
+        "Secure Boot",
+
+        "HTTP",
+
+        "NAT",
+
+        "FTP"
+
+    ],
+
+    correct:0
+
+},
+
+{
+
+    topic:"Password Security",
+
+    text:
+    `يتم تخزين كلمات المرور باستخدام Hash،
+    لكن كلمتي مرور متطابقتين تنتجان نفس القيمة.
+
+    ما التقنية التي تضيف قيمة عشوائية مختلفة
+    لكل كلمة مرور قبل عملية الـ Hash؟`,
+
+    answers:[
+
+        "Salt",
+
+        "Cache",
+
+        "Cookie",
+
+        "Port Forwarding"
+
+    ],
+
+    correct:0
+
+},
+
+{
+
+    topic:"Auditing",
+
+    text:
+    `حدثت محاولة دخول مشبوهة إلى النظام.
+    يريد مسؤول الأمن معرفة الحساب المستخدم،
+    والوقت، والعملية التي حدثت.
+
+    ما المصدر المفيد للتحقيق؟`,
+
+    answers:[
+
+        "Audit Logs",
+
+        "Wallpaper",
+
+        "Clipboard",
+
+        "Screen Resolution"
+
+    ],
+
+    correct:0
+
+},
+
+{
+
+    topic:"Service Security",
+
+    text:
+    `وجدت خدمة تعمل بصلاحيات root،
+    رغم أنها تحتاج فقط إلى الوصول إلى مجلد محدد.
+
+    ما التصميم الأمني الأفضل؟`,
+
+    answers:[
+
+        "تركها بصلاحيات root دائمًا",
+
+        "تشغيلها بحساب محدود الصلاحيات",
+
+        "إعطاؤها صلاحيات لجميع الملفات",
+
+        "تعطيل المصادقة"
+
+    ],
+
+    correct:1
+
+},
+
+{
+
+    topic:"Process Isolation",
+
+    text:
+    `أحد أهداف تصميم النظام الآمن هو تقليل قدرة
+    عملية مخترقة على التأثير في العمليات الأخرى.
+
+    أي مفهوم يرتبط مباشرة بهذا الهدف؟`,
+
+    answers:[
+
+        "Process Isolation",
+
+        "Overclocking",
+
+        "File Compression",
+
+        "Screen Sharing"
+
+    ],
+
+    correct:0
+
+},
+
+{
+
+    topic:"Race Condition",
+
+    text:
+    `برنامج يتحقق من صلاحية ملف ثم يستخدمه.
+    تمكن مهاجم من تغيير الملف بين لحظة التحقق
+    ولحظة الاستخدام.
+
+    ما المفهوم الأمني المرتبط بهذا السيناريو؟`,
+
+    answers:[
+
+        "Race Condition / TOCTOU",
+
+        "DNS Spoofing",
+
+        "Load Balancing",
+
+        "Disk Fragmentation"
+
+    ],
+
+    correct:0
+
+},
+
+{
+
+    topic:"File Permissions",
+
+    text:
+    `ملف يحتوي على بيانات حساسة.
+    مستخدم عادي لا يحتاج إلى تعديل الملف.
+
+    ما الإعداد الأمني الأنسب؟`,
+
+    answers:[
+
+        "منح الجميع Write",
+
+        "تطبيق صلاحيات تحد من الكتابة للمستخدمين غير المصرح لهم",
+
+        "حذف جميع الصلاحيات الأمنية",
+
+        "مشاركة الملف علنًا"
+
+    ],
+
+    correct:1
+
+},
+
+{
+
+    topic:"Sandboxing",
+
+    text:
+    `تريد تشغيل برنامج غير موثوق في بيئة تقلل
+    قدرته على الوصول إلى النظام الرئيسي.
+
+    ما التقنية المناسبة؟`,
+
+    answers:[
+
+        "Sandboxing",
+
+        "Overclocking",
+
+        "Defragmentation",
+
+        "DHCP"
+
+    ],
+
+    correct:0
+
+},
+
+{
+
+    topic:"MFA",
+
+    text:
+    `تمكنت جهة مهاجمة من معرفة كلمة مرور مستخدم.
+    ما الإجراء الذي يمكن أن يقلل خطر الدخول
+    باستخدام كلمة المرور وحدها؟`,
+
+    answers:[
+
+        "MFA",
+
+        "تعطيل Logs",
+
+        "إلغاء تحديثات النظام",
+
+        "استخدام نفس كلمة المرور في كل الخدمات"
+
+    ],
+
+    correct:0
+
+},
+
+{
+
+    topic:"Updates",
+
+    text:
+    `اكتشف فريق الأمن أن نسخة قديمة من خدمة النظام
+    تحتوي على ثغرة معروفة ويتم استغلالها.
+
+    ما الإجراء الأكثر منطقية؟`,
+
+    answers:[
+
+        "تجاهل الثغرة",
+
+        "تحديث الخدمة ومعالجة الثغرة وفق سياسة النظام",
+
+        "تعطيل النسخ الاحتياطية",
+
+        "إعطاء الخدمة صلاحيات أكبر"
+
+    ],
+
+    correct:1
+
+},
+
+{
+
+    topic:"Memory Protection",
+
+    text:
+    `برنامج يحاول الوصول إلى ذاكرة تخص عملية أخرى
+    بدون تصريح.
+
+    أي آلية في نظام التشغيل تساعد على منع هذا النوع
+    من الوصول غير المصرح به؟`,
+
+    answers:[
+
+        "Memory Isolation / Protection",
+
+        "DNS",
+
+        "SMTP",
+
+        "Compression"
+
+    ],
+
+    correct:0
+
+}
+
+];
+
+
+/* ============================================================
+   GAME STATE
+============================================================ */
+
+const state={
+
+    started:false,
+
+    paused:false,
+
+    gameOver:false,
+
+    score:0,
+
+    health:100,
+
+    level:1,
+
+    xp:0,
+
+    xpNext:500,
+
+    questionsAnswered:0,
+
+    correctAnswers:0,
+
+    keys:0,
+
+    monstersDisabled:0,
+
+    currentQuestion:-1,
+
+    checkpoint:0,
+
+    questionUsed:new Set(),
+
+    keysCollected:new Set(),
+
+    coinsCollected:new Set(),
+
+    area:"الغابة",
+
+    lastArea:"",
+
+    interactTarget:null,
+
+    attackCooldown:0,
+
+    messageTimer:0
+
+};
+
+
+/* ============================================================
+   PLAYER
+============================================================ */
+
+const player={
+
+    x:120,
+
+    y:500,
+
+    w:42,
+
+    h:76,
+
+    vx:0,
+
+    vy:0,
+
+    speed:5.2,
+
+    jumpPower:16,
+
+    onGround:false,
+
+    facing:1,
+
+    walkTime:0,
+
+    attackTimer:0,
+
+    invulnerable:0
+
+};
+
+
+/* ============================================================
+   WORLD
+============================================================ */
+
+const worldWidth=7000;
+
+
+/* ============================================================
+   PLATFORMS
+============================================================ */
+
+const platforms=[
+
+    {
+        x:0,
+        y:700,
+        w:7000,
+        h:120,
+        type:"ground"
+    },
+
+
+    /* forest */
+
+    {
+        x:330,
+        y:590,
+        w:250,
+        h:32,
+        type:"wood"
+    },
+
+    {
+        x:700,
+        y:500,
+        w:250,
+        h:32,
+        type:"wood"
+    },
+
+    {
+        x:1040,
+        y:400,
+        w:260,
+        h:32,
+        type:"wood"
+    },
+
+
+    /* village */
+
+    {
+        x:1390,
+        y:550,
+        w:300,
+        h:35,
+        type:"stone"
+    },
+
+    {
+        x:1780,
+        y:450,
+        w:250,
+        h:32,
+        type:"wood"
+    },
+
+    {
+        x:2120,
+        y:330,
+        w:250,
+        h:32,
+        type:"wood"
+    },
+
+
+    /* tower */
+
+    {
+        x:2500,
+        y:550,
+        w:290,
+        h:36,
+        type:"stone"
+    },
+
+    {
+        x:2920,
+        y:430,
+        w:250,
+        h:32,
+        type:"wood"
+    },
+
+    {
+        x:3260,
+        y:310,
+        w:250,
+        h:32,
+        type:"wood"
+    },
+
+
+    /* fortress */
+
+    {
+        x:3630,
+        y:520,
+        w:310,
+        h:36,
+        type:"stone"
+    },
+
+    {
+        x:4040,
+        y:390,
+        w:270,
+        h:32,
+        type:"wood"
+    },
+
+    {
+        x:4410,
+        y:270,
+        w:260,
+        h:32,
+        type:"wood"
+    },
+
+
+    /* server */
+
+    {
+        x:4810,
+        y:540,
+        w:340,
+        h:36,
+        type:"metal"
+    },
+
+    {
+        x:5240,
+        y:410,
+        w:280,
+        h:32,
+        type:"metal"
+    },
+
+    {
+        x:5630,
+        y:300,
+        w:280,
+        h:32,
+        type:"metal"
+    },
+
+
+    /* final */
+
+    {
+        x:6040,
+        y:520,
+        w:300,
+        h:36,
+        type:"stone"
+    },
+
+    {
+        x:6460,
+        y:390,
+        w:300,
+        h:36,
+        type:"stone"
+    }
+
+];
+
+
+/* ============================================================
+   KEY ITEMS
+============================================================ */
+
+const keyItems=[
+
+    {
+        id:0,
+        x:530,
+        y:548
+    },
+
+    {
+        id:1,
+        x:1600,
+        y:508
+    },
+
+    {
+        id:2,
+        x:3350,
+        y:268
+    },
+
+    {
+        id:3,
+        x:5750,
+        y:258
+    }
+
+];
+
+
+/* ============================================================
+   QUESTION TERMINALS
+============================================================ */
+
+const terminals=[
+
+    {id:0,x:400,y:545},
+
+    {id:1,x:780,y:455},
+
+    {id:2,x:1120,y:355},
+
+    {id:3,x:1510,y:505},
+
+    {id:4,x:1870,y:405},
+
+    {id:5,x:2200,y:285},
+
+    {id:6,x:2600,y:505},
+
+    {id:7,x:3010,y:385},
+
+    {id:8,x:3340,y:265},
+
+    {id:9,x:3730,y:475},
+
+    {id:10,x:4130,y:345},
+
+    {id:11,x:4500,y:225},
+
+    {id:12,x:4920,y:495},
+
+    {id:13,x:5340,y:365},
+
+    {id:14,x:5730,y:255},
+
+    {id:15,x:6130,y:475}
+
+];
+
+
+/* ============================================================
+   COINS
+============================================================ */
+
+const coins=[];
+
+for(
+    let i=0;
+    i<110;
+    i++
+){
+
+    coins.push({
+
+        id:i,
+
+        x:
+            170+
+            i*62,
+
+        y:
+            620-
+            (
+                i%5
+            )*45,
+
+        collected:false,
+
+        phase:
+            i*.8
+
+    });
+
+}
+
+
+/* ============================================================
+   MONSTERS
+============================================================ */
+
+const monsters=[
+
+    {
+        id:0,
+        x:620,
+        y:654,
+        w:46,
+        h:46,
+        min:560,
+        max:780,
+        vx:1.1,
+        type:"guard",
+        hp:2,
+        alive:true,
+        detect:210
+    },
+
+    {
+        id:1,
+        x:930,
+        y:654,
+        w:48,
+        h:48,
+        min:850,
+        max:1100,
+        vx:-1.3,
+        type:"shadow",
+        hp:2,
+        alive:true,
+        detect:240
+    },
+
+    {
+        id:2,
+        x:1500,
+        y:654,
+        w:48,
+        h:48,
+        min:1400,
+        max:1680,
+        vx:1.4,
+        type:"guard",
+        hp:3,
+        alive:true,
+        detect:220
+    },
+
+    {
+        id:3,
+        x:2050,
+        y:654,
+        w:52,
+        h:52,
+        min:1950,
+        max:2250,
+        vx:-1.3,
+        type:"shadow",
+        hp:3,
+        alive:true,
+        detect:250
+    },
+
+    {
+        id:4,
+        x:2750,
+        y:654,
+        w:52,
+        h:52,
+        min:2600,
+        max:2920,
+        vx:1.2,
+        type:"guard",
+        hp:3,
+        alive:true,
+        detect:250
+    },
+
+    {
+        id:5,
+        x:3450,
+        y:654,
+        w:55,
+        h:55,
+        min:3300,
+        max:3650,
+        vx:-1.4,
+        type:"shadow",
+        hp:4,
+        alive:true,
+        detect:280
+    },
+
+    {
+        id:6,
+        x:3920,
+        y:654,
+        w:55,
+        h:55,
+        min:3750,
+        max:4100,
+        vx:1.3,
+        type:"guard",
+        hp:4,
+        alive:true,
+        detect:280
+    },
+
+    {
+        id:7,
+        x:4680,
+        y:654,
+        w:58,
+        h:58,
+        min:4500,
+        max:4850,
+        vx:-1.4,
+        type:"shadow",
+        hp:5,
+        alive:true,
+        detect:300
+    },
+
+    {
+        id:8,
+        x:5180,
+        y:654,
+        w:60,
+        h:60,
+        min:5000,
+        max:5400,
+        vx:1.2,
+        type:"guard",
+        hp:5,
+        alive:true,
+        detect:320
+    },
+
+    {
+        id:9,
+        x:5900,
+        y:654,
+        w:65,
+        h:65,
+        min:5700,
+        max:6150,
+        vx:-1.3,
+        type:"shadow",
+        hp:6,
+        alive:true,
+        detect:340
+    },
+
+    {
+        id:10,
+        x:6620,
+        y:610,
+        w:90,
+        h:90,
+        min:6400,
+        max:6800,
+        vx:-.9,
+        type:"boss",
+        hp:12,
+        alive:true,
+        detect:430
+    }
+
+];
+
+
+/* ============================================================
+   DOORS
+============================================================ */
+
+const doors=[
+
+    {
+        x:2350,
+        y:530,
+        w:100,
+        h:170,
+        required:1,
+        opened:false,
+        name:"بوابة البرج"
+    },
+
+    {
+        x:3500,
+        y:530,
+        w:100,
+        h:170,
+        required:2,
+        opened:false,
+        name:"بوابة القلعة"
+    },
+
+    {
+        x:4700,
+        y:530,
+        w:100,
+        h:170,
+        required:3,
+        opened:false,
+        name:"بوابة الخادم"
+    },
+
+    {
+        x:6000,
+        y:530,
+        w:100,
+        h:170,
+        required:4,
+        opened:false,
+        name:"البوابة النهائية"
+    }
+
+];
+
+
+/* ============================================================
+   CHECKPOINTS
+============================================================ */
+
+const checkpoints=[
+
+    {
+        x:100,
+        y:620,
+        id:0
+    },
+
+    {
+        x:1700,
+        y:620,
+        id:1
+    },
+
+    {
+        x:3600,
+        y:620,
+        id:2
+    },
+
+    {
+        x:4800,
+        y:620,
+        id:3
+    },
+
+    {
+        x:6100,
+        y:620,
+        id:4
+    }
+
+];
+
+
+/* ============================================================
+   CASTLE
+============================================================ */
+
+const castle={
+
+    x:6150,
+
+    width:850
+
+};
+
+
+/* ============================================================
+   UTILITY
+============================================================ */
+
+function clamp(
+    value,
+    min,
+    max
+){
+
+    return Math.max(
+        min,
+        Math.min(
+            max,
+            value
+        )
+    );
+
+}
+
+
+function overlap(
+    a,
+    b
+){
+
+    return (
+
+        a.x <
+        b.x+b.w &&
+
+        a.x+a.w >
+        b.x &&
+
+        a.y <
+        b.y+b.h &&
+
+        a.y+a.h >
+        b.y
+
+    );
+
+}
+
+
+function screenX(
+    x
+){
+
+    return x-camera.x;
+
+}
+
+
+/* ============================================================
+   CAMERA
+============================================================ */
+
+const camera={
+
+    x:0,
+
+    target:0
+
+};
+
+
+/* ============================================================
+   START GAME
+============================================================ */
+
+document
+    .getElementById(
+        "startButton"
+    )
+    .addEventListener(
+        "click",
+        () => {
+
+            initAudio();
+
+            state.started=true;
+
+            document
+                .getElementById(
+                    "startScreen"
+                )
+                .style.display="none";
+
+            showArea(
+                "🌲 الغابة القديمة"
+            );
+
+            updateHUD();
+
+        }
+    );
+
+
+/* ============================================================
+   NOTIFICATION
+============================================================ */
+
+function notify(
+    text,
+    duration=1800
+){
+
+    const el =
+        document.getElementById(
+            "notification"
+        );
+
+    el.textContent=text;
+
+    el.classList.add(
+        "show"
+    );
+
+    clearTimeout(
+        state.messageTimer
+    );
+
+    state.messageTimer =
+        setTimeout(
+            () => {
+
+                el.classList.remove(
+                    "show"
+                );
+
+            },
+            duration
+        );
+
+}
+
+
+/* ============================================================
+   AREA
+============================================================ */
+
+function getArea(){
+
+    const x=player.x;
+
+    if(x<1300)
+        return "🌲 الغابة القديمة";
+
+    if(x<2500)
+        return "🏘️ قرية الحصن";
+
+    if(x<3600)
+        return "🗼 برج المراقبة";
+
+    if(x<4700)
+        return "🏰 القلعة الداخلية";
+
+    if(x<6000)
+        return "💻 غرفة الخادم";
+
+    return "👑 القصر الملكي";
+
+}
+
+
+function showArea(
+    title
+){
+
+    const el =
+        document.getElementById(
+            "areaTitle"
+        );
+
+    el.textContent=title;
+
+    el.classList.add(
+        "show"
+    );
+
+    setTimeout(
+        () =>
+            el.classList.remove(
+                "show"
+            ),
+        2200
+    );
+
+}
+
+
+function updateArea(){
+
+    const area =
+        getArea();
+
+    if(
+        area!==state.lastArea
+    ){
+
+        state.lastArea=area;
+
+        showArea(area);
+
+        notify(
+            `دخلت منطقة: ${area}`,
+            1700
+        );
+
+    }
+
+}
+
+
+/* ============================================================
+   XP
+============================================================ */
+
+function addXP(
+    amount
+){
+
+    state.xp += amount;
+
+
+    while(
+        state.xp>=state.xpNext
+    ){
+
+        state.xp -=
+            state.xpNext;
+
+        state.level++;
+
+        state.xpNext =
+            Math.floor(
+                state.xpNext*1.25
+            );
+
+        notify(
+            `⬆️ ارتفع مستواك إلى ${state.level}!`,
+            2200
+        );
+
+        sound(
+            700,
+            .1,
+            "triangle",
+            .04
+        );
+
+    }
+
+}
+
+
+/* ============================================================
+   HUD
+============================================================ */
+
+function updateHUD(){
+
+    document
+        .getElementById(
+            "score"
+        )
+        .textContent=
+        state.score;
+
+
+    document
+        .getElementById(
+            "keyCount"
+        )
+        .textContent=
+        `${state.keys}/4`;
+
+
+    document
+        .getElementById(
+            "questionCount"
+        )
+        .textContent=
+        `${state.correctAnswers}/16`;
+
+
+    document
+        .getElementById(
+            "level"
+        )
+        .textContent=
+        state.level;
+
+
+    document
+        .getElementById(
+            "healthFill"
+        )
+        .style.width=
+        `${state.health}%`;
+
+
+    document
+        .getElementById(
+            "xpFill"
+        )
+        .style.width=
+        `${(
+            state.xp/
+            state.xpNext
+        )*100}%`;
+
+
+    const objective =
+        document.getElementById(
+            "objective"
+        );
+
+
+    if(
+        state.keys<4
+    ){
+
+        objective.textContent=
+            `🎯 اجمع المفاتيح: ${state.keys}/4 — أجب عن تحديات أمن نظم التشغيل واستكشف الحصن.`;
+
+    }
+
+    else if(
+        state.correctAnswers<12
+    ){
+
+        objective.textContent=
+            `🔐 المفاتيح مكتملة! أجب عن ${12-state.correctAnswers} تحديات إضافية على الأقل لفتح النظام النهائي.`;
+
+    }
+
+    else{
+
+        objective.textContent=
+            "👑 البوابة النهائية جاهزة! توجه إلى القصر وتعامل مع الحارس الأخير.";
+
+    }
+
+}
+
+
+/* ============================================================
+   PLAYER INPUT
+============================================================ */
+
+function isLeft(){
+
+    return (
+
+        keys.ArrowLeft ||
+        keys.KeyA ||
+        keys.Digit4 ||
+        keys.Numpad4 ||
+        keys["4"]
+
+    );
+
+}
+
+
+function isRight(){
+
+    return (
+
+        keys.ArrowRight ||
+        keys.KeyD ||
+        keys.Digit6 ||
+        keys.Numpad6 ||
+        keys["6"]
+
+    );
+
+}
+
+
+function isJump(){
+
+    return (
+
+        keys.Space ||
+        keys.ArrowUp ||
+        keys.KeyW ||
+        keys.Digit8 ||
+        keys.Numpad8 ||
+        keys["8"]
+
+    );
+
+}
+
+
+/* ============================================================
+   JUMP
+============================================================ */
+
+let previousJump=false;
+
+
+function handleJump(){
+
+    const current =
+        !!isJump();
+
+
+    if(
+        current &&
+        !previousJump &&
+        player.onGround
+    ){
+
+        player.vy=
+            -player.jumpPower;
+
+        player.onGround=false;
+
+        jumpSound();
+
+    }
+
+
+    previousJump=current;
+
+}
+
+
+/* ============================================================
+   PLATFORMS COLLISION
+============================================================ */
+
+function collidePlatforms(){
+
+    player.onGround=false;
+
+
+    for(
+        const p of platforms
+    ){
+
+        if(
+
+            player.x+
+            player.w >
+            p.x &&
+
+            player.x <
+            p.x+p.w &&
+
+            player.y+
+            player.h >
+            p.y &&
+
+            player.y+
+            player.h-
+            player.vy
+            <=
+            p.y+10 &&
+
+            player.vy>=0
+
+        ){
+
+            player.y=
+                p.y-
+                player.h;
+
+            player.vy=0;
+
+            player.onGround=true;
+
+        }
+
+    }
+
+}
+
+
+/* ============================================================
+   DOORS COLLISION
+============================================================ */
+
+function updateDoors(){
+
+    doors.forEach(
+        door => {
+
+            if(
+                door.opened
+            ){
+
+                return;
+
+            }
+
+
+            if(
+                state.keys>=door.required
+            ){
+
+                if(
+                    player.x+
+                    player.w>
+                    door.x &&
+                    player.x<
+                    door.x+
+                    door.w
+                ){
+
+                    door.opened=true;
+
+                    notify(
+                        `🔓 تم فتح ${door.name}`,
+                        1600
+                    );
+
+                    sound(
+                        220,
+                        .2,
+                        "square",
+                        .025
+                    );
+
+                }
+
+            }
+
+        }
+    );
+
+}
+
+
+function blockedByDoor(){
+
+    for(
+        const door of doors
+    ){
+
+        if(
+            door.opened
+        ){
+
+            continue;
+
+        }
+
+
+        if(
+            overlap(
+                player,
+                {
+                    x:door.x,
+                    y:door.y,
+                    w:door.w,
+                    h:door.h
+                }
+            )
+        ){
+
+            return true;
+
+        }
+
+    }
+
+
+    return false;
+
+}
+
+
+/* ============================================================
+   CHECKPOINTS
+============================================================ */
+
+function updateCheckpoints(){
+
+    checkpoints.forEach(
+        cp => {
+
+            if(
+                cp.id<=state.checkpoint
+            ){
+
+                return;
+
+            }
+
+
+            if(
+                player.x>=cp.x
+            ){
+
+                state.checkpoint=
+                    cp.id;
+
+                notify(
+                    `💾 Checkpoint Activated`,
+                    1700
+                );
+
+                sound(
+                    580,
+                    .1,
+                    "triangle",
+                    .035
+                );
+
+            }
+
+        }
+    );
+
+}
+
+
+/* ============================================================
+   DAMAGE
+============================================================ */
+
+function damage(
+    amount,
+    knockback=7
+){
+
+    if(
+        player.invulnerable>0
+    ){
+
+        return;
+
+    }
+
+
+    state.health=
+        clamp(
+            state.health-
+            amount,
+            0,
+            100
+        );
+
+
+    player.invulnerable=80;
+
+
+    player.vx=
+        player.facing*
+        -knockback;
+
+
+    player.vy=-8;
+
+
+    hitSound();
+
+    notify(
+        `⚠️ أصبت! الصحة ${Math.round(state.health)}%`,
+        900
+    );
+
+
+    if(
+        state.health<=0
+    ){
+
+        gameOver();
+
+    }
+
+}
+
+
+/* ============================================================
+   ATTACK
+============================================================ */
+
+function attack(){
+
+    if(
+        !state.started ||
+        state.paused ||
+        state.gameOver ||
+        state.attackCooldown>0
+    ){
+
+        return;
+
+    }
+
+
+    player.attackTimer=16;
+
+    state.attackCooldown=24;
+
+    hitSound();
+
+
+    for(
+        const monster of monsters
+    ){
+
+        if(
+            !monster.alive
+        ){
+
+            continue;
+
+        }
+
+
+        const attackBox={
+
+            x:
+                player.facing>0
+                ?
+                player.x+player.w
+                :
+                player.x-65,
+
+            y:
+                player.y+20,
+
+            w:65,
+
+            h:45
+
+        };
+
+
+        if(
+            overlap(
+                attackBox,
+                monster
+            )
+        ){
+
+            monster.hp--;
+
+            monster.vx=
+                player.facing*
+                4;
+
+
+            if(
+                monster.hp<=0
+            ){
+
+                monster.alive=false;
+
+                state.monstersDisabled++;
+
+                state.score+=150;
+
+                addXP(120);
+
+                notify(
+                    "🛡️ تم تعطيل التهديد الأمني +150",
+                    1300
+                );
+
+            }
+
+            else{
+
+                notify(
+                    `⚡ إصابة! تبقى للتهديد ${monster.hp} نقاط`,
+                    800
+                );
+
+            }
+
+        }
+
+    }
+
+}
+
+
+/* ============================================================
+   MONSTER AI
+============================================================ */
+
+function updateMonsters(){
+
+    for(
+        const m of monsters
+    ){
+
+        if(
+            !m.alive
+        ){
+
+            continue;
+
+        }
+
+
+        const distance =
+            player.x-
+            m.x;
+
+
+        const absDistance=
+            Math.abs(
+                distance
+            );
+
+
+        if(
+            absDistance<
+            m.detect
+        ){
+
+            m.vx=
+                distance>0
+                ?
+                Math.abs(m.vx)
+                :
+                -Math.abs(m.vx);
+
+        }
+
+
+        m.x+=m.vx;
+
+
+        if(
+            m.x<m.min
+        ){
+
+            m.x=m.min;
+
+            m.vx=
+                Math.abs(m.vx);
+
+        }
+
+
+        if(
+            m.x>m.max
+        ){
+
+            m.x=m.max;
+
+            m.vx=
+                -Math.abs(m.vx);
+
+        }
+
+
+        if(
+            overlap(
+                player,
+                m
+            )
+        ){
+
+            if(
+                player.vy>3 &&
+                player.y+
+                player.h<
+                m.y+20
+            ){
+
+                m.hp-=2;
+
+                player.vy=-11;
+
+                if(
+                    m.hp<=0
+                ){
+
+                    m.alive=false;
+
+                    state.monstersDisabled++;
+
+                    state.score+=150;
+
+                    addXP(120);
+
+                }
+
+            }
+
+            else{
+
+                damage(
+                    m.type==="boss"
+                    ?15
+                    :8,
+                    6
+                );
+
+            }
+
+        }
+
+    }
+
+}
+
+
+/* ============================================================
+   COINS / KEYS
+============================================================ */
+
+function collectCoins(){
+
+    coins.forEach(
+        coin => {
+
+            if(
+                coin.collected
+            ){
+
+                return;
+
+            }
+
+
+            const box={
+
+                x:
+                    coin.x-12,
+
+                y:
+                    coin.y-12,
+
+                w:24,
+
+                h:24
+
+            };
+
+
+            if(
+                overlap(
+                    player,
+                    box
+                )
+            ){
+
+                coin.collected=true;
+
+                state.score+=20;
+
+                addXP(15);
+
+                coinSound();
+
+            }
+
+        }
+    );
+
+
+    keyItems.forEach(
+        key => {
+
+            if(
+                state.keysCollected.has(
+                    key.id
+                )
+            ){
+
+                return;
+
+            }
+
+
+            const box={
+
+                x:
+                    key.x-18,
+
+                y:
+                    key.y-22,
+
+                w:36,
+
+                h:44
+
+            };
+
+
+            if(
+                overlap(
+                    player,
+                    box
+                )
+            ){
+
+                state.keysCollected.add(
+                    key.id
+                );
+
+                state.keys++;
+
+                state.score+=300;
+
+                addXP(200);
+
+                notify(
+                    `🗝️ حصلت على مفتاح أمني ${state.keys}/4`,
+                    1700
+                );
+
+                coinSound();
+
+                updateHUD();
+
+            }
+
+        }
+    );
+
+}
+
+
+/* ============================================================
+   TERMINALS
+============================================================ */
+
+function nearestTerminal(){
+
+    let best=null;
+
+    let bestDistance=Infinity;
+
+
+    for(
+        const t of terminals
+    ){
+
+        if(
+            state.questionUsed.has(
+                t.id
+            )
+        ){
+
+            continue;
+
+        }
+
+
+        const d=
+            Math.hypot(
+                player.x-t.x,
+                player.y-t.y
+            );
+
+
+        if(
+            d<bestDistance &&
+            d<90
+        ){
+
+            best=t;
+
+            bestDistance=d;
+
+        }
+
+    }
+
+
+    return best;
+
+}
+
+
+function updateInteraction(){
+
+    const terminal =
+        nearestTerminal();
+
+
+    state.interactTarget=
+        terminal;
+
+
+    const el =
+        document.getElementById(
+            "interaction"
+        );
+
+
+    if(
+        terminal
+    ){
+
+        el.style.display="block";
+
+        el.textContent=
+            "🔐 اضغط E لفحص محطة الأمن";
+
+    }
+
+    else{
+
+        el.style.display="none";
+
+    }
+
+}
+
+
+function interact(){
+
+    if(
+        state.paused ||
+        !state.started
+    ){
+
+        return;
+
+    }
+
+
+    const terminal =
+        nearestTerminal();
+
+
+    if(
+        terminal
+    ){
+
+        openQuestion(
+            terminal.id
+        );
+
+    }
+
+}
+
+
+/* ============================================================
+   QUESTIONS UI
+============================================================ */
+
+function openQuestion(
+    terminalId
+){
+
+    if(
+        state.questionUsed.has(
+            terminalId
+        )
+    ){
+
+        return;
+
+    }
+
+
+    state.paused=true;
+
+    state.currentQuestion=
+        terminalId;
+
+
+    const q=
+        questions[
+            terminalId %
+            questions.length
+        ];
+
+
+    document
+        .getElementById(
+            "questionText"
+        )
+        .textContent=
+        q.text;
+
+
+    document
+        .getElementById(
+            "questionTag"
+        )
+        .textContent=
+        q.topic;
+
+
+    const answers =
+        document.getElementById(
+            "answers"
+        );
+
+
+    answers.innerHTML="";
+
+
+    document
+        .getElementById(
+            "questionFeedback"
+        )
+        .textContent="";
+
+
+    q.answers.forEach(
+        (answer,index) => {
+
+            const button=
+                document.createElement(
+                    "button"
+                );
+
+
+            button.className=
+                "answer";
+
+
+            button.textContent=
+                answer;
+
+
+            button.onclick=
+                () =>
+                    answerQuestion(
+                        terminalId,
+                        index
+                    );
+
+
+            answers.appendChild(
+                button
+            );
+
+        }
+    );
+
+
+    document
+        .getElementById(
+            "questionModal"
+        )
+        .style.display=
+        "flex";
+
+}
+
+
+function answerQuestion(
+    terminalId,
+    selected
+){
+
+    const q=
+        questions[
+            terminalId %
+            questions.length
+        ];
+
+
+    const buttons =
+        document.querySelectorAll(
+            ".answer"
+        );
+
+
+    buttons.forEach(
+        b =>
+            b.disabled=true
+    );
+
+
+    const feedback=
+        document.getElementById(
+            "questionFeedback"
+        );
+
+
+    state.questionUsed.add(
+        terminalId
+    );
+
+
+    if(
+        selected===
+        q.correct
+    ){
+
+        buttons[
+            selected
+        ].classList.add(
+            "correct"
+        );
+
+
+        feedback.textContent=
+            "✓ إجابة صحيحة! تم تأمين النظام.";
+
+        feedback.style.color=
+            "#62df94";
+
+
+        state.correctAnswers++;
+
+        state.questionsAnswered++;
+
+        state.score+=200;
+
+        addXP(180);
+
+        correctSound();
+
+        updateHUD();
+
+
+        setTimeout(
+            () => {
+
+                closeQuestion();
+
+                notify(
+                    "🔐 النظام أصبح أكثر أمانًا +200",
+                    1400
+                );
+
+            },
+            800
+        );
+
+    }
+
+    else{
+
+        buttons[
+            selected
+        ].classList.add(
+            "wrong"
+        );
+
+
+        buttons[
+            q.correct
+        ].classList.add(
+            "correct"
+        );
+
+
+        feedback.textContent=
+            "✗ إجابة غير صحيحة. راجع المبدأ الأمني وحاول تذكره.";
+
+        feedback.style.color=
+            "#ff7777";
+
+
+        state.questionsAnswered++;
+
+        state.health=
+            clamp(
+                state.health-10,
+                0,
+                100
+            );
+
+
+        state.score=
+            Math.max(
+                0,
+                state.score-50
+            );
+
+
+        wrongSound();
+
+        updateHUD();
+
+
+        if(
+            state.health<=0
+        ){
+
+            setTimeout(
+                gameOver,
+                900
+            );
+
+        }
+
+        else{
+
+            setTimeout(
+                closeQuestion,
+                1200
+            );
+
+        }
+
+    }
+
+}
+
+
+function closeQuestion(){
+
+    document
+        .getElementById(
+            "questionModal"
+        )
+        .style.display=
+        "none";
+
+    state.paused=false;
+
+}
+
+
+/* ============================================================
+   FINAL GATE
+============================================================ */
+
+function finalGate(){
+
+    if(
+        player.x<
+        6700
+    ){
+
+        return;
+
+    }
+
+
+    const boss=
+        monsters.find(
+            m =>
+                m.type==="boss"
+        );
+
+
+    if(
+        boss &&
+        boss.alive
+    ){
+
+        notify(
+            "👹 الحارس الأخير ما زال يحمي القصر!",
+            1300
+        );
+
+        return;
+
+    }
+
+
+    if(
+        state.keys<4
+    ){
+
+        notify(
+            `🔒 تحتاج إلى ${4-state.keys} مفاتيح إضافية.`,
+            1300
+        );
+
+        return;
+
+    }
+
+
+    if(
+        state.correctAnswers<12
+    ){
+
+        notify(
+            "🔐 تحتاج إلى إكمال 12 تحديًا أمنيًا على الأقل.",
+            1300
+        );
+
+        return;
+
+    }
+
+
+    winGame();
+
+}
+
+
+/* ============================================================
+   GAME OVER
+============================================================ */
+
+function gameOver(){
+
+    if(
+        state.gameOver
+    ){
+
+        return;
+
+    }
+
+
+    state.gameOver=true;
+
+    state.paused=true;
+
+
+    document
+        .getElementById(
+            "loseScreen"
+        )
+        .style.display=
+        "flex";
+
+}
+
+
+/* ============================================================
+   WIN
+============================================================ */
+
+function winGame(){
+
+    state.paused=true;
+
+    document
+        .getElementById(
+            "finalQuestions"
+        )
+        .textContent=
+        `${state.correctAnswers}/16`;
+
+
+    document
+        .getElementById(
+            "finalKeys"
+        )
+        .textContent=
+        `${state.keys}/4`;
+
+
+    document
+        .getElementById(
+            "finalMonsters"
+        )
+        .textContent=
+        state.monstersDisabled;
+
+
+    document
+        .getElementById(
+            "finalScore"
+        )
+        .textContent=
+        state.score;
+
+
+    document
+        .getElementById(
+            "winScreen"
+        )
+        .style.display=
+        "flex";
+
+
+    correctSound();
+
+}
+
+
+/* ============================================================
+   UPDATE PLAYER
+============================================================ */
+
+function updatePlayer(){
+
+    if(
+        state.paused ||
+        !state.started
+    ){
+
+        return;
+
+    }
+
+
+    if(
+        isLeft()
+    ){
+
+        player.vx=
+            -player.speed;
+
+        player.facing=-1;
+
+    }
+
+    else if(
+        isRight()
+    ){
+
+        player.vx=
+            player.speed;
+
+        player.facing=1;
+
+    }
+
+    else{
+
+        player.vx*=.76;
+
+    }
+
+
+    handleJump();
+
+
+    player.vy+=.72;
+
+
+    const oldX=
+        player.x;
+
+
+    player.x+=
+        player.vx;
+
+
+    player.x=
+        clamp(
+            player.x,
+            0,
+            worldWidth-
+            player.w
+        );
+
+
+    if(
+        blockedByDoor()
+    ){
+
+        player.x=oldX;
+
+        player.vx=0;
+
+    }
+
+
+    player.y+=
+        player.vy;
+
+
+    collidePlatforms();
+
+
+    if(
+        player.y>
+        H+250
+    ){
+
+        respawn();
+
+    }
+
+
+    if(
+        Math.abs(
+            player.vx
+        )>.2
+    ){
+
+        player.walkTime+=.25;
+
+    }
+
+
+    if(
+        player.attackTimer>0
+    ){
+
+        player.attackTimer--;
+
+    }
+
+
+    if(
+        player.invulnerable>0
+    ){
+
+        player.invulnerable--;
+
+    }
+
+
+    if(
+        state.attackCooldown>0
+    ){
+
+        state.attackCooldown--;
+
+    }
+
+
+    updateCheckpoints();
+
+    updateDoors();
+
+    updateMonsters();
+
+    collectCoins();
+
+    updateInteraction();
+
+    updateArea();
+
+    finalGate();
+
+}
+
+
+/* ============================================================
+   RESPAWN
+============================================================ */
+
+function respawn(){
+
+    const cp=
+        checkpoints[
+            state.checkpoint
+        ];
+
+
+    player.x=
+        cp.x;
+
+    player.y=
+        cp.y-80;
+
+    player.vx=0;
+
+    player.vy=0;
+
+
+    state.health=
+        Math.max(
+            30,
+            state.health-15
+        );
+
+
+    notify(
+        "💾 عدت إلى آخر Checkpoint",
+        1500
+    );
+
+    updateHUD();
+
+}
+
+
+/* ============================================================
+   DRAW SKY
+============================================================ */
+
+function drawSky(){
+
+    const gradient=
+        ctx.createLinearGradient(
+            0,
+            0,
+            0,
+            H
+        );
+
+
+    gradient.addColorStop(
+        0,
+        "#07101e"
+    );
+
+    gradient.addColorStop(
+        .5,
+        "#162c40"
+    );
+
+    gradient.addColorStop(
+        1,
+        "#081017"
+    );
+
+
+    ctx.fillStyle=
+        gradient;
+
+
+    ctx.fillRect(
+        0,
+        0,
+        W,
+        H
+    );
+
+
+    /* stars */
+
+    ctx.fillStyle=
+        "rgba(255,255,220,.8)";
+
+
+    for(
+        let i=0;
+        i<100;
+        i++
+    ){
+
+        const x=
+            (
+                i*193-
+                camera.x*.05
+            )%W;
+
+
+        const y=
+            35+
+            (
+                i*71
+            )%260;
+
+
+        const size=
+            i%4===0
+            ?2
+            :1;
+
+
+        ctx.fillRect(
+            x,
+            y,
+            size,
+            size
+        );
+
+    }
+
+
+    /* moon */
+
+    ctx.fillStyle=
+        "#eee2b4";
+
+
+    ctx.beginPath();
+
+
+    ctx.arc(
+        1120,
+        105,
+        50,
+        0,
+        Math.PI*2
+    );
+
+
+    ctx.fill();
+
+
+    ctx.fillStyle=
+        "#0d1b2c";
+
+
+    ctx.beginPath();
+
+
+    ctx.arc(
+        1142,
+        90,
+        47,
+        0,
+        Math.PI*2
+    );
+
+
+    ctx.fill();
+
+
+    /* mountains */
+
+    ctx.fillStyle=
+        "#0a1724";
+
+
+    for(
+        let i=-2;
+        i<12;
+        i++
+    ){
+
+        const x=
+            i*350-
+            camera.x*.12;
+
+
+        ctx.beginPath();
+
+
+        ctx.moveTo(
+            x,
+            700
+        );
+
+
+        ctx.lineTo(
+            x+170,
+            360+
+            (
+                i%3
+            )*40
+        );
+
+
+        ctx.lineTo(
+            x+370,
+            700
+        );
+
+
+        ctx.fill();
+
+    }
+
+
+    /* distant city */
+
+    ctx.fillStyle=
+        "#101d29";
+
+
+    for(
+        let i=0;
+        i<30;
+        i++
+    ){
+
+        const x=
+            i*65-
+            camera.x*.2;
+
+
+        const h=
+            50+
+            (
+                i*37
+            )%90;
+
+
+        ctx.fillRect(
+            x,
+            700-h,
+            48,
+            h
+        );
+
+
+        ctx.fillStyle=
+            "rgba(214,185,89,.25)";
+
+
+        for(
+            let wy=700-h+15;
+            wy<700-8;
+            wy+=20
+        ){
+
+            ctx.fillRect(
+                x+10,
+                wy,
+                6,
+                5
+            );
+
+        }
+
+        ctx.fillStyle=
+            "#101d29";
+
+    }
+
+
+    /* fog */
+
+    ctx.fillStyle=
+        "rgba(190,215,220,.04)";
+
+
+    for(
+        let i=0;
+        i<7;
+        i++
+    ){
+
+        ctx.fillRect(
+            0,
+            480+i*35,
+            W,
+            30
+        );
+
+    }
+
+}
+
+
+/* ============================================================
+   DRAW GROUND
+============================================================ */
+
+function drawPlatforms(){
+
+    for(
+        const p of platforms
+    ){
+
+        const x=
+            screenX(
+                p.x
+            );
+
+
+        if(
+            x>W ||
+            x+p.w<0
+        ){
+
+            continue;
+
+        }
+
+
+        if(
+            p.type==="ground"
+        ){
+
+            ctx.fillStyle=
+                "#1b2827";
+
+
+            ctx.fillRect(
+                x,
+                p.y,
+                p.w,
+                p.h
+            );
+
+
+            ctx.fillStyle=
+                "#40504a";
+
+
+            ctx.fillRect(
+                x,
+                p.y,
+                p.w,
+                10
+            );
+
+
+            for(
+                let bx=x;
+                bx<x+p.w;
+                bx+=35
+            ){
+
+                ctx.fillStyle=
+                    "#263533";
+
+
+                ctx.fillRect(
+                    bx,
+                    p.y+18,
+                    27,
+                    55
+                );
+
+            }
+
+        }
+
+        else{
+
+            let top="#8b6a3f";
+
+            let body="#61452d";
+
+
+            if(
+                p.type==="stone"
+            ){
+
+                top="#7f8991";
+
+                body="#505961";
+
+            }
+
+
+            if(
+                p.type==="metal"
+            ){
+
+                top="#7d9aaa";
+
+                body="#344957";
+
+            }
+
+
+            ctx.fillStyle=
+                body;
+
+
+            ctx.fillRect(
+                x,
+                p.y,
+                p.w,
+                p.h
+            );
+
+
+            ctx.fillStyle=
+                top;
+
+
+            ctx.fillRect(
+                x,
+                p.y,
+                p.w,
+                7
+            );
+
+
+            ctx.strokeStyle=
+                "rgba(0,0,0,.55)";
+
+
+            ctx.strokeRect(
+                x,
+                p.y,
+                p.w,
+                p.h
+            );
+
+
+            if(
+                p.type==="wood"
+            ){
+
+                ctx.strokeStyle=
+                    "rgba(37,19,7,.55)";
+
+
+                ctx.lineWidth=2;
+
+
+                for(
+                    let bx=x+20;
+                    bx<x+p.w;
+                    bx+=40
+                ){
+
+                    ctx.beginPath();
+
+                    ctx.moveTo(
+                        bx,
+                        p.y+5
+                    );
+
+                    ctx.lineTo(
+                        bx+10,
+                        p.y+p.h-4
+                    );
+
+                    ctx.stroke();
+
+                }
+
+            }
+
+            else{
+
+                ctx.strokeStyle=
+                    "rgba(20,25,30,.35)";
+
+
+                for(
+                    let bx=x+35;
+                    bx<x+p.w;
+                    bx+=55
+                ){
+
+                    ctx.beginPath();
+
+                    ctx.moveTo(
+                        bx,
+                        p.y+5
+                    );
+
+                    ctx.lineTo(
+                        bx-5,
+                        p.y+p.h
+                    );
+
+                    ctx.stroke();
+
+                }
+
+            }
+
+        }
+
+    }
+
+}
+
+
+/* ============================================================
+   DRAW TREES
+============================================================ */
+
+function drawTrees(){
+
+    for(
+        let i=0;
+        i<28;
+        i++
+    ){
+
+        const worldX=
+            i*260+60;
+
+
+        const x=
+            screenX(
+                worldX
+            );
+
+
+        if(
+            x<-100 ||
+            x>W+100
+        ){
+
+            continue;
+
+        }
+
+
+        const baseY=
+            700;
+
+
+        const scale=
+            0.8+
+            (
+                i%4
+            )*.15;
+
+
+        ctx.save();
+
+
+        ctx.translate(
+            x,
+            baseY
+        );
+
+
+        ctx.scale(
+            scale,
+            scale
+        );
+
+
+        /* trunk */
+
+        ctx.fillStyle=
+            "#493325";
+
+
+        ctx.fillRect(
+            -15,
+            -130,
+            30,
+            130
+        );
+
+
+        /* crown */
+
+        ctx.fillStyle=
+            i%2
+            ?
+            "#17372b"
+            :
+            "#1d4230";
+
+
+        for(
+            let j=0;
+            j<4;
+            j++
+        ){
+
+            ctx.beginPath();
+
+
+            ctx.arc(
+                -35+
+                j*22,
+                -145+
+                (
+                    j%2
+                )*20,
+                45,
+                0,
+                Math.PI*2
+            );
+
+
+            ctx.fill();
+
+        }
+
+
+        ctx.restore();
+
+    }
+
+}
+
+
+/* ============================================================
+   DRAW VILLAGE
+============================================================ */
+
+function drawVillage(){
+
+    for(
+        let i=0;
+        i<7;
+        i++
+    ){
+
+        const x=
+            screenX(
+                1400+
+                i*150
+            );
+
+
+        if(
+            x<-100 ||
+            x>W+100
+        ){
+
+            continue;
+
+        }
+
+
+        /* house */
+
+        ctx.fillStyle=
+            "#3e3430";
+
+
+        ctx.fillRect(
+            x,
+            555,
+            100,
+            145
+        );
+
+
+        /* roof */
+
+        ctx.fillStyle=
+            "#252c34";
+
+
+        ctx.beginPath();
+
+
+        ctx.moveTo(
+            x-15,
+            555
+        );
+
+
+        ctx.lineTo(
+            x+50,
+            505
+        );
+
+
+        ctx.lineTo(
+            x+115,
+            555
+        );
+
+
+        ctx.closePath();
+
+
+        ctx.fill();
+
+
+        /* window */
+
+        ctx.fillStyle=
+            "#d4a84e";
+
+
+        ctx.fillRect(
+            x+17,
+            580,
+            22,
+            28
+        );
+
+
+        ctx.fillRect(
+            x+61,
+            580,
+            22,
+            28
+        );
+
+
+        /* door */
+
+        ctx.fillStyle=
+            "#241b18";
+
+
+        ctx.fillRect(
+            x+38,
+            625,
+            28,
+            75
+        );
+
+    }
+
+}
+
+
+/* ============================================================
+   DRAW TOWERS
+============================================================ */
+
+function drawTower(
+
+    worldX,
+    height=300
+){
+
+    const x=
+        screenX(
+            worldX
+        );
+
+
+    if(
+        x<-180 ||
+        x>W+180
+    ){
+
+        return;
+
+    }
+
+
+    const base=700;
+
+
+    ctx.fillStyle=
+        "#3c454d";
+
+
+    ctx.fillRect(
+        x,
+        base-height,
+        130,
+        height
+    );
+
+
+    ctx.fillStyle=
+        "#59636c";
+
+
+    ctx.fillRect(
+        x-10,
+        base-height-20,
+        150,
+        25
+    );
+
+
+    for(
+        let i=0;
+        i<7;
+        i++
+    ){
+
+        ctx.fillRect(
+            x+i*21,
+            base-height-43,
+            13,
+            25
+        );
+
+    }
+
+
+    ctx.fillStyle=
+        "#121920";
+
+
+    ctx.fillRect(
+        x+42,
+        base-height+80,
+        46,
+        65
+    );
+
+
+    ctx.fillStyle=
+        "#d2a84c";
+
+
+    ctx.fillRect(
+        x+20,
+        base-height+180,
+        90,
+        8
+    );
+
+}
+
+
+/* ============================================================
+   DRAW CASTLE
+============================================================ */
+
+function drawCastle(){
+
+    const x=
+        screenX(
+            castle.x
+        );
+
+
+    if(
+        x>W ||
+        x+castle.width<0
+    ){
+
+        return;
+
+    }
+
+
+    /* giant wall */
+
+    ctx.fillStyle=
+        "#3c434a";
+
+
+    ctx.fillRect(
+        x,
+        285,
+        castle.width,
+        415
+    );
+
+
+    /* bricks */
+
+    for(
+        let row=0;
+        row<10;
+        row++
+    ){
+
+        for(
+            let col=0;
+            col<16;
+            col++
+        ){
+
+            const bx=
+                x+
+                col*55+
+                (
+                    row%2
+                )*25;
+
+
+            const by=
+                300+
+                row*39;
+
+
+            ctx.fillStyle=
+                row%2
+                ?
+                "#515b64"
+                :
+                "#47515a";
+
+
+            ctx.fillRect(
+                bx,
+                by,
+                43,
+                28
+            );
+
+        }
+
+    }
+
+
+    /* towers */
+
+    const towers=[
+        x,
+        x+355,
+        x+710
+    ];
+
+
+    towers.forEach(
+        tx => {
+
+            ctx.fillStyle=
+                "#30373e";
+
+
+            ctx.fillRect(
+                tx,
+                175,
+                135,
+                525
+            );
+
+
+            ctx.fillStyle=
+                "#5c666e";
+
+
+            ctx.fillRect(
+                tx-12,
+                153,
+                159,
+                28
+            );
+
+
+            for(
+                let i=0;
+                i<7;
+                i++
+            ){
+
+                ctx.fillRect(
+                    tx+
+                    i*22,
+                    125,
+                    14,
+                    32
+                );
+
+            }
+
+
+            ctx.fillStyle=
+                "#131a20";
+
+
+            ctx.fillRect(
+                tx+43,
+                270,
+                48,
+                70
+            );
+
+
+            ctx.fillStyle=
+                "#cfae58";
+
+
+            ctx.fillRect(
+                tx+22,
+                390,
+                90,
+                8
+            );
+
+        }
+    );
+
+
+    /* central gate */
+
+    const gateX=
+        x+280;
+
+
+    ctx.fillStyle=
+        "#11171d";
+
+
+    ctx.beginPath();
+
+
+    ctx.arc(
+        gateX+145,
+        610,
+        130,
+        Math.PI,
+        0
+    );
+
+
+    ctx.lineTo(
+        gateX+275,
+        700
+    );
+
+
+    ctx.lineTo(
+        gateX+15,
+        700
+    );
+
+
+    ctx.closePath();
+
+
+    ctx.fill();
+
+
+    /* huge wooden gate */
+
+    ctx.fillStyle=
+        "#59402b";
+
+
+    ctx.fillRect(
+        gateX+35,
+        610,
+        220,
+        90
+    );
+
+
+    ctx.strokeStyle=
+        "#b99450";
+
+
+    ctx.lineWidth=5;
+
+
+    for(
+        let i=0;
+        i<8;
+        i++
+    ){
+
+        ctx.beginPath();
+
+        ctx.moveTo(
+            gateX+42+i*28,
+            610
+        );
+
+        ctx.lineTo(
+            gateX+42+i*28,
+            700
+        );
+
+        ctx.stroke();
+
+    }
+
+
+    /* gate emblem */
+
+    ctx.fillStyle=
+        "#d6b55f";
+
+
+    ctx.font=
+        "900 35px Arial";
+
+
+    ctx.textAlign=
+        "center";
+
+
+    ctx.fillText(
+        "🔐",
+        gateX+145,
+        670
+    );
+
+
+    /* flag */
+
+    ctx.strokeStyle=
+        "#5b4930";
+
+    ctx.lineWidth=5;
+
+
+    ctx.beginPath();
+
+    ctx.moveTo(
+        x+415,
+        125
+    );
+
+    ctx.lineTo(
+        x+415,
+        45
+    );
+
+    ctx.stroke();
+
+
+    ctx.fillStyle=
+        "#a8423f";
+
+
+    ctx.beginPath();
+
+    ctx.moveTo(
+        x+417,
+        48
+    );
+
+    ctx.lineTo(
+        x+510,
+        65
+    );
+
+    ctx.lineTo(
+        x+417,
+        90
+    );
+
+    ctx.closePath();
+
+    ctx.fill();
+
+
+    /* title */
+
+    ctx.fillStyle=
+        "#e0c47b";
+
+
+    ctx.font=
+        "900 24px Cairo";
+
+
+    ctx.textAlign=
+        "center";
+
+
+    ctx.fillText(
+        "حصن أمن نظم التشغيل",
+        x+castle.width/2,
+        105
+    );
+
+}
+
+
+/* ============================================================
+   DRAW TORCH
+============================================================ */
+
+function torch(
+    worldX,
+    y
+){
+
+    const x=
+        screenX(
+            worldX
+        );
+
+
+    if(
+        x<-50 ||
+        x>W+50
+    ){
+
+        return;
+
+    }
+
+
+    const flicker=
+        Math.sin(
+            performance.now()/90+
+            worldX
+        )*3;
+
+
+    ctx.fillStyle=
+        "#4b3420";
+
+
+    ctx.fillRect(
+        x,
+        y,
+        7,
+        45
+    );
+
+
+    ctx.fillStyle=
+        "#ff9b2f";
+
+
+    ctx.beginPath();
+
+
+    ctx.arc(
+        x+3,
+        y-5+
+        flicker,
+        12,
+        0,
+        Math.PI*2
+    );
+
+
+    ctx.fill();
+
+
+    ctx.fillStyle=
+        "#ffe8a5";
+
+
+    ctx.beginPath();
+
+
+    ctx.arc(
+        x+3,
+        y-6+
+        flicker,
+        5,
+        0,
+        Math.PI*2
+    );
+
+
+    ctx.fill();
+
+}
+
+
+/* ============================================================
+   DRAW TERMINAL
+============================================================ */
+
+function drawTerminal(
+    t
+){
+
+    const x=
+        screenX(
+            t.x
+        );
+
+
+    const y=
+        t.y;
+
+
+    if(
+        x<-80 ||
+        x>W+80
+    ){
+
+        return;
+
+    }
+
+
+    const used=
+        state.questionUsed.has(
+            t.id
+        );
+
+
+    ctx.save();
+
+
+    ctx.shadowColor=
+        used
+        ?
+        "#56d98c"
+        :
+        "#4ca4df";
+
+
+    ctx.shadowBlur=
+        used
+        ?
+        12
+        :
+        18;
+
+
+    ctx.fillStyle=
+        "#182633";
+
+
+    ctx.fillRect(
+        x,
+        y,
+        45,
+        55
+    );
+
+
+    ctx.fillStyle=
+        used
+        ?
+        "#57d98e"
+        :
+        "#58b8ef";
+
+
+    ctx.fillRect(
+        x+7,
+        y+7,
+        31,
+        20
+    );
+
+
+    ctx.fillStyle=
+        "#081016";
+
+
+    ctx.fillRect(
+        x+12,
+        y+12,
+        21,
+        8
+    );
+
+
+    ctx.fillStyle=
+        "#758898";
+
+
+    ctx.fillRect(
+        x+12,
+        y+35,
+        21,
+        5
+    );
+
+
+    ctx.restore();
+
+}
+
+
+/* ============================================================
+   DRAW KEYS
+============================================================ */
+
+function drawKeys(){
+
+    keyItems.forEach(
+        key => {
+
+            if(
+                state.keysCollected.has(
+                    key.id
+                )
+            ){
+
+                return;
+
+            }
+
+
+            const x=
+                screenX(
+                    key.x
+                );
+
+
+            const y=
+                key.y+
+                Math.sin(
+                    performance.now()/300+
+                    key.id
+                )*5;
+
+
+            ctx.save();
+
+
+            ctx.shadowColor=
+                "#e9c55b";
+
+            ctx.shadowBlur=18;
+
+
+            ctx.strokeStyle=
+                "#e5c15a";
+
+            ctx.lineWidth=6;
+
+
+            ctx.beginPath();
+
+
+            ctx.arc(
+                x,
+                y,
+                12,
+                0,
+                Math.PI*2
+            );
+
+
+            ctx.stroke();
+
+
+            ctx.beginPath();
+
+
+            ctx.moveTo(
+                x+12,
+                y
+            );
+
+
+            ctx.lineTo(
+                x+36,
+                y
+            );
+
+
+            ctx.lineTo(
+                x+36,
+                y+8
+            );
+
+
+            ctx.moveTo(
+                x+27,
+                y
+            );
+
+
+            ctx.lineTo(
+                x+27,
+                y+7
+            );
+
+
+            ctx.stroke();
+
+
+            ctx.restore();
+
+        }
+    );
+
+}
+
+
+/* ============================================================
+   DRAW COINS
+============================================================ */
+
+function drawCoins(){
+
+    coins.forEach(
+        coin => {
+
+            if(
+                coin.collected
+            ){
+
+                return;
+
+            }
+
+
+            const x=
+                screenX(
+                    coin.x
+                );
+
+
+            const y=
+                coin.y+
+                Math.sin(
+                    performance.now()/280+
+                    coin.phase
+                )*5;
+
+
+            if(
+                x<-20 ||
+                x>W+20
+            ){
+
+                return;
+
+            }
+
+
+            ctx.save();
+
+
+            ctx.shadowColor=
+                "#eac15b";
+
+            ctx.shadowBlur=10;
+
+
+            ctx.fillStyle=
+                "#dcae3d";
+
+
+            ctx.beginPath();
+
+
+            ctx.ellipse(
+                x,
+                y,
+                8,
+                12,
+                0,
+                0,
+                Math.PI*2
+            );
+
+
+            ctx.fill();
+
+
+            ctx.strokeStyle=
+                "#ffeaa0";
+
+
+            ctx.stroke();
+
+
+            ctx.restore();
+
+        }
+    );
+
+}
+
+
+/* ============================================================
+   DRAW MONSTER
+============================================================ */
+
+function drawMonster(
+    m
+){
+
+    if(
+        !m.alive
+    ){
+
+        return;
+
+    }
+
+
+    const x=
+        screenX(
+            m.x
+        );
+
+
+    const y=
+        m.y;
+
+
+    if(
+        x<-100 ||
+        x>W+100
+    ){
+
+        return;
+
+    }
+
+
+    ctx.save();
+
+
+    ctx.shadowColor=
+        m.type==="boss"
+        ?
+        "#d04e4e"
+        :
+        "#000";
+
+
+    ctx.shadowBlur=
+        m.type==="boss"
+        ?
+        25
+        :
+        12;
+
+
+    let body="#293644";
+
+
+    if(
+        m.type==="shadow"
+    ){
+
+        body="#171524";
+
+    }
+
+
+    if(
+        m.type==="boss"
+    ){
+
+        body="#2b1721";
+
+    }
+
+
+    ctx.fillStyle=
+        body;
+
+
+    ctx.beginPath();
+
+
+    ctx.roundRect(
+        x,
+        y+10,
+        m.w,
+        m.h-10,
+        13
+    );
+
+
+    ctx.fill();
+
+
+    /* horns */
+
+    ctx.fillStyle=
+        "#10151c";
+
+
+    ctx.beginPath();
+
+
+    ctx.moveTo(
+        x+8,
+        y+16
+    );
+
+
+    ctx.lineTo(
+        x-1,
+        y-10
+    );
+
+
+    ctx.lineTo(
+        x+22,
+        y+10
+    );
+
+
+    ctx.fill();
+
+
+    ctx.beginPath();
+
+
+    ctx.moveTo(
+        x+m.w-8,
+        y+16
+    );
+
+
+    ctx.lineTo(
+        x+m.w+1,
+        y-10
+    );
+
+
+    ctx.lineTo(
+        x+m.w-22,
+        y+10
+    );
+
+
+    ctx.fill();
+
+
+    /* eyes */
+
+    ctx.fillStyle=
+        "#ef5454";
+
+
+    ctx.fillRect(
+        x+10,
+        y+24,
+        8,
+        5
+    );
+
+
+    ctx.fillRect(
+        x+m.w-18,
+        y+24,
+        8,
+        5
+    );
+
+
+    /* armor */
+
+    ctx.strokeStyle=
+        m.type==="boss"
+        ?
+        "#d3ae55"
+        :
+        "#647587";
+
+
+    ctx.lineWidth=3;
+
+
+    ctx.strokeRect(
+        x+8,
+        y+38,
+        m.w-16,
+        m.h-48
+    );
+
+
+    /* HP */
+
+    ctx.fillStyle=
+        "#1b2028";
+
+
+    ctx.fillRect(
+        x,
+        y-15,
+        m.w,
+        6
+    );
+
+
+    ctx.fillStyle=
+        "#df5353";
+
+
+    const maxHp=
+        m.type==="boss"
+        ?12
+        :m.type==="shadow"
+        ?6
+        :5;
+
+
+    ctx.fillRect(
+        x,
+        y-15,
+        m.w*
+        (
+            m.hp/
+            maxHp
+        ),
+        6
+    );
+
+
+    if(
+        m.type==="boss"
+    ){
+
+        ctx.fillStyle=
+            "#d9b65f";
+
+        ctx.font=
+            "900 12px Cairo";
+
+        ctx.textAlign=
+            "center";
+
+        ctx.fillText(
+            "BOSS",
+            x+m.w/2,
+            y-22
+        );
+
+    }
+
+
+    ctx.restore();
+
+}
+
+
+/* ============================================================
+   DRAW PLAYER
+============================================================ */
+
+function drawPlayer(){
+
+    const x=
+        screenX(
+            player.x
+        );
+
+
+    const y=
+        player.y;
+
+
+    if(
+        x<-100 ||
+        x>W+100
+    ){
+
+        return;
+
+    }
+
+
+    if(
+        player.invulnerable>0 &&
+        Math.floor(
+            player.invulnerable/5
+        )%2===0
+    ){
+
+        return;
+
+    }
+
+
+    ctx.save();
+
+
+    ctx.translate(
+        x+
+        player.w/2,
+        y
+    );
+
+
+    ctx.scale(
+        player.facing,
+        1
+    );
+
+
+    /* shadow */
+
+    ctx.fillStyle=
+        "rgba(0,0,0,.4)";
+
+
+    ctx.beginPath();
+
+
+    ctx.ellipse(
+        0,
+        80,
+        27,
+        7,
+        0,
+        0,
+        Math.PI*2
+    );
+
+
+    ctx.fill();
+
+
+    /* walking */
+
+    const step=
+        player.onGround
+        ?
+        Math.sin(
+            player.walkTime
+        )*5
+        :
+        0;
+
+
+    /* legs */
+
+    ctx.fillStyle=
+        "#18232d";
+
+
+    ctx.fillRect(
+        -15,
+        49,
+        12,
+        25+
+        step
+    );
+
+
+    ctx.fillRect(
+        3,
+        49,
+        12,
+        25-
+        step
+    );
+
+
+    /* boots */
+
+    ctx.fillStyle=
+        "#10151a";
+
+
+    ctx.fillRect(
+        -18,
+        70+step,
+        18,
+        8
+    );
+
+
+    ctx.fillRect(
+        2,
+        70-step,
+        18,
+        8
+    );
+
+
+    /* body */
+
+    ctx.fillStyle=
+        "#344d61";
+
+
+    ctx.beginPath();
+
+
+    ctx.roundRect(
+        -19,
+        27,
+        38,
+        29,
+        8
+    );
+
+
+    ctx.fill();
+
+
+    /* vest */
+
+    ctx.fillStyle=
+        "#18242e";
+
+
+    ctx.fillRect(
+        -13,
+        31,
+        26,
+        22
+    );
+
+
+    /* shoulder */
+
+    ctx.fillStyle=
+        "#455e72";
+
+
+    ctx.fillRect(
+        -24,
+        29,
+        9,
+        15
+    );
+
+
+    ctx.fillRect(
+        15,
+        29,
+        9,
+        15
+    );
+
+
+    /* arms */
+
+    ctx.fillStyle=
+        "#344d61";
+
+
+    ctx.fillRect(
+        -25,
+        38,
+        8,
+        24
+    );
+
+
+    ctx.fillRect(
+        17,
+        38,
+        8,
+        24
+    );
+
+
+    /* hands */
+
+    ctx.fillStyle=
+        "#c58c65";
+
+
+    ctx.beginPath();
+
+
+    ctx.arc(
+        -21,
+        64,
+        6,
+        0,
+        Math.PI*2
+    );
+
+
+    ctx.fill();
+
+
+    ctx.beginPath();
+
+
+    ctx.arc(
+        21,
+        64,
+        6,
+        0,
+        Math.PI*2
+    );
+
+
+    ctx.fill();
+
+
+    /* belt */
+
+    ctx.fillStyle=
+        "#b18a45";
+
+
+    ctx.fillRect(
+        -18,
+        50,
+        36,
+        5
+    );
+
+
+    /* neck */
+
+    ctx.fillStyle=
+        "#b67d58";
+
+
+    ctx.fillRect(
+        -6,
+        21,
+        12,
+        10
+    );
+
+
+    /* head */
+
+    ctx.fillStyle=
+        "#c88e66";
+
+
+    ctx.beginPath();
+
+
+    ctx.arc(
+        0,
+        14,
+        17,
+        0,
+        Math.PI*2
+    );
+
+
+    ctx.fill();
+
+
+    /* hair */
+
+    ctx.fillStyle=
+        "#24201e";
+
+
+    ctx.beginPath();
+
+
+    ctx.arc(
+        0,
+        7,
+        17,
+        Math.PI,
+        Math.PI*2
+    );
+
+
+    ctx.fill();
+
+
+    ctx.fillRect(
+        -17,
+        6,
+        34,
+        8
+    );
+
+
+    /* headset */
+
+    ctx.strokeStyle=
+        "#718394";
+
+
+    ctx.lineWidth=3;
+
+
+    ctx.beginPath();
+
+
+    ctx.arc(
+        0,
+        14,
+        19,
+        Math.PI*1.08,
+        Math.PI*1.92
+    );
+
+
+    ctx.stroke();
+
+
+    ctx.fillStyle=
+        "#1a2530";
+
+
+    ctx.fillRect(
+        14,
+        14,
+        8,
+        13
+    );
+
+
+    /* eyes */
+
+    ctx.fillStyle=
+        "#111";
+
+
+    ctx.fillRect(
+        5,
+        12,
+        4,
+        4
+    );
+
+
+    ctx.fillRect(
+        -9,
+        12,
+        4,
+        4
+    );
+
+
+    /* nose */
+
+    ctx.fillStyle=
+        "#a86f4f";
+
+
+    ctx.fillRect(
+        7,
+        17,
+        3,
+        3
+    );
+
+
+    /* straps */
+
+    ctx.strokeStyle=
+        "#8299a9";
+
+
+    ctx.lineWidth=2;
+
+
+    ctx.beginPath();
+
+
+    ctx.moveTo(
+        -12,
+        29
+    );
+
+
+    ctx.lineTo(
+        -3,
+        49
+    );
+
+
+    ctx.moveTo(
+        12,
+        29
+    );
+
+
+    ctx.lineTo(
+        3,
+        49
+    );
+
+
+    ctx.stroke();
+
+
+    /* attack */
+
+    if(
+        player.attackTimer>0
+    ){
+
+        ctx.strokeStyle=
+            "#e4c15e";
+
+        ctx.lineWidth=5;
+
+
+        ctx.beginPath();
+
+
+        ctx.arc(
+            28,
+            43,
+            35,
+            -1.1,
+            1.1
+        );
+
+
+        ctx.stroke();
+
+    }
+
+
+    ctx.restore();
+
+}
+
+
+/* ============================================================
+   DRAW DOORS
+============================================================ */
+
+function drawDoors(){
+
+    doors.forEach(
+        door => {
+
+            if(
+                door.opened
+            ){
+
+                return;
+
+            }
+
+
+            const x=
+                screenX(
+                    door.x
+                );
+
+
+            if(
+                x<-120 ||
+                x>W+120
+            ){
+
+                return;
+
+            }
+
+
+            ctx.fillStyle=
+                "#171c22";
+
+
+            ctx.fillRect(
+                x,
+                door.y,
+                door.w,
+                door.h
+            );
+
+
+            ctx.fillStyle=
+                "#684b30";
+
+
+            ctx.fillRect(
+                x+8,
+                door.y+8,
+                door.w-16,
+                door.h-8
+            );
+
+
+            ctx.strokeStyle=
+                "#d0ad59";
+
+
+            ctx.lineWidth=4;
+
+
+            ctx.strokeRect(
+                x+8,
+                door.y+8,
+                door.w-16,
+                door.h-8
+            );
+
+
+            ctx.fillStyle=
+                "#d9bd6d";
+
+
+            ctx.font=
+                "900 22px Arial";
+
+
+            ctx.textAlign=
+                "center";
+
+
+            ctx.fillText(
+                `🔒 ${door.required}`,
+                x+door.w/2,
+                door.y+80
+            );
+
+        }
+    );
+
+}
+
+
+/* ============================================================
+   DRAW CHECKPOINTS
+============================================================ */
+
+function drawCheckpoints(){
+
+    checkpoints.forEach(
+        cp => {
+
+            const x=
+                screenX(
+                    cp.x
+                );
+
+
+            if(
+                x<-50 ||
+                x>W+50
+            ){
+
+                return;
+
+            }
+
+
+            const active=
+                cp.id<=
+                state.checkpoint;
+
+
+            ctx.fillStyle=
+                active
+                ?
+                "#4fd28d"
+                :
+                "#465463";
+
+
+            ctx.fillRect(
+                x,
+                610,
+                7,
+                90
+            );
+
+
+            ctx.beginPath();
+
+
+            ctx.arc(
+                x+3,
+                600,
+                15,
+                0,
+                Math.PI*2
+            );
+
+
+            ctx.fill();
+
+
+        }
+    );
+
+}
+
+
+/* ============================================================
+   DRAW WORLD
+============================================================ */
+
+function drawWorld(){
+
+    drawSky();
+
+    drawTrees();
+
+    drawVillage();
+
+    drawTower(
+        2550,
+        350
+    );
+
+    drawTower(
+        3260,
+        430
+    );
+
+    drawCastle();
+
+    drawPlatforms();
+
+    drawDoors();
+
+    drawCheckpoints();
+
+
+    /* torches */
+
+    for(
+        let x=2600;
+        x<6900;
+        x+=280
+    ){
+
+        torch(
+            x,
+            530
+        );
+
+    }
+
+
+    terminals.forEach(
+        drawTerminal
+    );
+
+
+    drawKeys();
+
+    drawCoins();
+
+
+    monsters.forEach(
+        drawMonster
+    );
+
+
+    drawPlayer();
+
+}
+
+
+/* ============================================================
+   MINIMAP
+============================================================ */
+
+function drawMiniMap(){
+
+    mapCtx.clearRect(
+        0,
+        0,
+        220,
+        62
+    );
+
+
+    mapCtx.fillStyle=
+        "#101a26";
+
+
+    mapCtx.fillRect(
+        0,
+        0,
+        220,
+        62
+    );
+
+
+    /* ground */
+
+    mapCtx.fillStyle=
+        "#47534f";
+
+
+    mapCtx.fillRect(
+        4,
+        50,
+        212,
+        8
+    );
+
+
+    /* zones */
+
+    const zoneWidth=
+        212/6;
+
+
+    const colors=[
+
+        "#244333",
+        "#514536",
+        "#394b62",
+        "#46415c",
+        "#25465a",
+        "#5a4832"
+
+    ];
+
+
+    colors.forEach(
+        (color,i) => {
+
+            mapCtx.fillStyle=
+                color;
+
+
+            mapCtx.fillRect(
+                4+i*zoneWidth,
+                35,
+                zoneWidth-2,
+                15
+            );
+
+        }
+    );
+
+
+    /* platforms */
+
+    platforms.forEach(
+        p => {
+
+            if(
+                p.type==="ground"
+            ){
+
+                return;
+
+            }
+
+
+            const x=
+                4+
+                (
+                    p.x/
+                    worldWidth
+                )*
+                212;
+
+
+            const w=
+                Math.max(
+                    3,
+                    (
+                        p.w/
+                        worldWidth
+                    )*
+                    212
+                );
+
+
+            const y=
+                50-
+                (
+                    (
+                        700-p.y
+                    )/
+                    500
+                )*
+                35;
+
+
+            mapCtx.fillStyle=
+                "#a7b0b8";
+
+
+            mapCtx.fillRect(
+                x,
+                y,
+                w,
+                2
+            );
+
+        }
+    );
+
+
+    /* keys */
+
+    keyItems.forEach(
+        key => {
+
+            if(
+                state.keysCollected.has(
+                    key.id
+                )
+            ){
+
+                return;
+
+            }
+
+
+            const x=
+                4+
+                (
+                    key.x/
+                    worldWidth
+                )*
+                212;
+
+
+            mapCtx.fillStyle=
+                "#e1bd57";
+
+
+            mapCtx.beginPath();
+
+
+            mapCtx.arc(
+                x,
+                44,
+                3,
+                0,
+                Math.PI*2
+            );
+
+
+            mapCtx.fill();
+
+        }
+    );
+
+
+    /* player */
+
+    const px=
+        4+
+        (
+            player.x/
+            worldWidth
+        )*
+        212;
+
+
+    mapCtx.fillStyle=
+        "#63d7ff";
+
+
+    mapCtx.beginPath();
+
+
+    mapCtx.arc(
+        px,
+        30,
+        4,
+        0,
+        Math.PI*2
+    );
+
+
+    mapCtx.fill();
+
+
+    /* castle */
+
+    mapCtx.fillStyle=
+        "#e3c269";
+
+
+    mapCtx.fillRect(
+        205,
+        15,
+        10,
+        20
+    );
+
+}
+
+
+/* ============================================================
+   CAMERA UPDATE
+============================================================ */
+
+function updateCamera(){
+
+    camera.target=
+        player.x-
+        W*.40;
+
+
+    camera.target=
+        clamp(
+            camera.target,
+            0,
+            worldWidth-W
+        );
+
+
+    camera.x +=
+        (
+            camera.target-
+            camera.x
+        )*.09;
+
+}
+
+
+/* ============================================================
+   VIGNETTE
+============================================================ */
+
+function drawVignette(){
+
+    const gradient=
+        ctx.createRadialGradient(
+            W/2,
+            H/2,
+            250,
+            W/2,
+            H/2,
+            850
+        );
+
+
+    gradient.addColorStop(
+        0,
+        "rgba(0,0,0,0)"
+    );
+
+
+    gradient.addColorStop(
+        1,
+        "rgba(0,0,0,.55)"
+    );
+
+
+    ctx.fillStyle=
+        gradient;
+
+
+    ctx.fillRect(
+        0,
+        0,
+        W,
+        H
+    );
+
+}
+
+
+/* ============================================================
+   GAME UPDATE
+============================================================ */
+
+function update(){
+
+    if(
+        !state.started
+    ){
+
+        return;
+
+    }
+
+
+    if(
+        state.paused ||
+        state.gameOver
+    ){
+
+        return;
+
+    }
+
+
+    updatePlayer();
+
+    updateCamera();
+
+    updateHUD();
+
+}
+
+
+/* ============================================================
+   DRAW
+============================================================ */
+
+function draw(){
+
+    drawWorld();
+
+    drawMiniMap();
+
+    drawVignette();
+
+}
+
+
+/* ============================================================
+   LOOP
+============================================================ */
+
+function loop(){
+
+    update();
+
+    draw();
+
+    requestAnimationFrame(
+        loop
+    );
+
+}
+
+
+updateHUD();
+
+loop();
+
+
+/* ============================================================
+   RESIZE / SCALE
+============================================================ */
+
+function resizeCanvas(){
+
+    /*
+        CSS يقوم بعمل scaling.
+        لا نغير دقة الرسم الداخلية حتى
+        تبقى الفيزياء ثابتة.
+    */
+
+}
+
+
+window.addEventListener(
+    "resize",
+    resizeCanvas
+);
+
+</script>
+
+</body>
+</html>
